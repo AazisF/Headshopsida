@@ -1,0 +1,480 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "content_width": "80ch"
+      }
+    },
+    "multiple_images_with_text_Bcdk6J": {
+      "type": "multiple-images-with-text",
+      "blocks": {
+        "item_dJbJCf": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/saumakall.webp",
+            "image_rotation_degrees": -2,
+            "subheading": "",
+            "title": "Reykjavík Headshop x Saumakallinn",
+            "content": "<p>Reykjavík Headshop er náttúrulega staðsett á Ingólfsstræti 6, 101 Reykjavík og þar beint á móti liggur verslunin Wasteland. Við höfðum lengi horft yfir götuna og hugsað til okkar sjálfa \"Hvað gæti verið að lauma sér þarna inni?\" og það leið ekki langur tími þar til að forvitnin greip okkur og við kíktum yfir og þar var hann, hinn eini sanni Saumakallinn, með fullt af bótum og peysum, það þurfti ekki meira en tvö orð til að þetta samstarf átti sér stað. \"Gerum þetta\" sagði Saumakallinn, og restin segir sig sjálft</p>",
+            "button_url": "",
+            "button_text": ""
+          }
+        },
+        "item_hB9ndA": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/Saumakallinn_01.jpg",
+            "image_rotation_degrees": 1.5,
+            "subheading": "",
+            "title": "Saumakallinn",
+            "content": "<p>Sprenglærður Fatatæknir úr Tækniskólanum með þykka reynslu í saumaskap, fyrir fyrirtæki & sérverkefni en byrjaði svo solo að sauma fyrir almenning í Kolaportinu 30. Júní 2024 og er núna kominn alla leið í Glæsibæ, 104 Reykjavík með sína eigin saumastofu þar sem allir eru velkomnir, endilega kíktu við og heilsaðu upp á honum.</p><p>IG: @saumakallinn</p>",
+            "button_url": "",
+            "button_text": ""
+          }
+        }
+      },
+      "block_order": [
+        "item_dJbJCf",
+        "item_hB9ndA"
+      ],
+      "name": "Multiple images with text",
+      "settings": {
+        "full_width": true,
+        "images_layout": "stacked",
+        "collage_images_alignment": "middle",
+        "background": "",
+        "background_gradient": "",
+        "text_color": "",
+        "button_background": "",
+        "button_text_color": ""
+      }
+    },
+    "infinite_scrolling_gallery_7iKMe7": {
+      "type": "infinite-gallery",
+      "blocks": {
+        "image_bPRKLi": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/AronMola04-min.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_QziqMK": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Aron_mola_01-min.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_dcdypq": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/AronMola_03-min.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_AqwLyq": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Berglaug_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_UE36z9": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Berglaug_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_YQtM4z": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Crunk_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_JDMAWr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Crunk_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_zxeACm": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Danny_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_Y8mGim": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Danny_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_pkXpGM": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Drengur_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_jy7FDn": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Drengur_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_zWPeE8": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Dukarinn_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_m3hCFz": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Dukarinn_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_EgwmGC": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Ibrah_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_8nbTVr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Ibrah_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_c8bidU": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Kalli_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_hTDikr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Kalli_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_8B36XC": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Nagasaki_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_JPbqnH": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Nagasaki_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_T8B3rn": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Saumakallinn_01_98d787f8-1ad3-4184-af90-1515910286b7.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_V7cdcU": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Saumakallinn_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_RbCT9h": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Stjarna_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_L4ncAk": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Stjarna_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_3EHCCY": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Unnsteinn_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_zaTt3w": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Unnsteinn02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_dJiYLC": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Viddi_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_h9XMXK": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Viddi_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_VDFLqB": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Vikhram_01.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_CEmXCD": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Vikhram_02.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_MNYrCQ": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4054.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_eDGh3c": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4055.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_pmkmTB": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4057.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_rbqMra": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4058.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_pzeKHr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4048.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_LjnYaF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4049.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_cPbwX9": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4050.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_qb3Hfh": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4051.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_6JVfwz": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4053.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        },
+        "image_YM7wH7": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/BBB4034.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        }
+      },
+      "block_order": [
+        "image_bPRKLi",
+        "image_QziqMK",
+        "image_dcdypq",
+        "image_AqwLyq",
+        "image_UE36z9",
+        "image_YQtM4z",
+        "image_JDMAWr",
+        "image_zxeACm",
+        "image_Y8mGim",
+        "image_pkXpGM",
+        "image_jy7FDn",
+        "image_zWPeE8",
+        "image_m3hCFz",
+        "image_EgwmGC",
+        "image_8nbTVr",
+        "image_c8bidU",
+        "image_hTDikr",
+        "image_8B36XC",
+        "image_JPbqnH",
+        "image_T8B3rn",
+        "image_V7cdcU",
+        "image_RbCT9h",
+        "image_L4ncAk",
+        "image_3EHCCY",
+        "image_zaTt3w",
+        "image_dJiYLC",
+        "image_h9XMXK",
+        "image_VDFLqB",
+        "image_CEmXCD",
+        "image_MNYrCQ",
+        "image_eDGh3c",
+        "image_pmkmTB",
+        "image_rbqMra",
+        "image_pzeKHr",
+        "image_LjnYaF",
+        "image_cPbwX9",
+        "image_qb3Hfh",
+        "image_6JVfwz",
+        "image_YM7wH7"
+      ],
+      "name": "Infinite Scroll Gallery",
+      "settings": {
+        "title": "",
+        "title_size": "medium",
+        "subtitle": "",
+        "subtitle_size": "medium",
+        "background_color": "#ffffff",
+        "text_color": "#000000",
+        "layout": "large",
+        "overlay_text_size": "medium",
+        "initial_batch": 20,
+        "load_batch": 10,
+        "enable_lightbox": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "multiple_images_with_text_Bcdk6J",
+    "infinite_scrolling_gallery_7iKMe7"
+  ]
+}

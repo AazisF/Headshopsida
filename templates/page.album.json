@@ -1,0 +1,30 @@
+{
+  "sections": {
+    "main": {
+      "type": "infinite-gallery",
+      "settings": {
+        "title": "My Photo Album",
+        "subtitle": "A collection of images from this album",
+        "layout": "grid",
+        "background_color": "#000000",
+        "text_color": "#FFFFFF",
+        "initial_batch": 20,
+        "load_batch": 10,
+        "enable_lightbox": true
+      },
+      "blocks": {
+        "block1": {
+          "type": "image",
+          "settings": {
+            "image": "",
+            "title": "",
+            "description": "",
+            "alt_text": ""
+          }
+        }
+      },
+      "block_order": ["block1"]
+    }
+  },
+  "order": ["main"]
+}
