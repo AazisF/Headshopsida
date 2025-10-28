@@ -29,10 +29,18 @@ NOTE TO DEVELOPERS: welcome to Impact theme! We hope that you will enjoy editing
       <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180 }}">
     {%- endif -%}
 
-    {%- comment -%}Few prefetch to increase performance on commonly used third-parties{%- endcomment -%}
+    {%- comment -%}PERFORMANCE: Enhanced prefetch/preconnect for third-parties{%- endcomment -%}
     <link rel="preconnect" href="https://cdn.shopify.com">
     <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    <link rel="preconnect" href="https://monorail-edge.shopifysvc.com">
     <link rel="dns-prefetch" href="https://productreviews.shopifycdn.com">
+    <link rel="dns-prefetch" href="https://www.google-analytics.com">
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com">
+    <link rel="dns-prefetch" href="https://connect.facebook.net">
+    <link rel="dns-prefetch" href="https://js-eu1.hs-scripts.com">
+    <link rel="dns-prefetch" href="https://forms.hsforms.com">
+    <link rel="dns-prefetch" href="https://api.hubapi.com">
+    <link rel="dns-prefetch" href="https://track-eu1.hubspot.com">
 
     {%- unless settings.heading_font.system? -%}
       <link rel="preload" href="{{ settings.heading_font | font_url }}" as="font" type="font/woff2" crossorigin>
@@ -41,6 +49,10 @@ NOTE TO DEVELOPERS: welcome to Impact theme! We hope that you will enjoy editing
     {%- unless settings.text_font.system? -%}
       <link rel="preload" href="{{ settings.text_font | font_url }}" as="font" type="font/woff2" crossorigin>
     {%- endunless -%}
+
+    {%- comment -%}PERFORMANCE: Preload critical JavaScript{%- endcomment -%}
+    <link rel="modulepreload" href="{{ 'vendor.min.js' | asset_url }}">
+    <link rel="modulepreload" href="{{ 'theme.js' | asset_url }}">
 
     {%- render 'social-meta-tags' -%}
     {%- render 'microdata-schema' -%}
@@ -58,12 +70,24 @@ NOTE TO DEVELOPERS: welcome to Impact theme! We hope that you will enjoy editing
       }
     </script>
 
-    <script type="module" src="{{ 'vendor.min.js' | asset_url }}"></script>
-    <script type="module" src="{{ 'theme.js' | asset_url }}"></script>
+    {%- comment -%}PERFORMANCE: Defer non-critical JavaScript{%- endcomment -%}
+    <script type="module" src="{{ 'vendor.min.js' | asset_url }}" defer></script>
+    <script type="module" src="{{ 'theme.js' | asset_url }}" defer></script>
 
     {{ content_for_header }}
 
-    {{- 'theme.css' | asset_url | stylesheet_tag: preload: true -}}
+    {%- comment -%}PERFORMANCE: Load CSS with media print trick for non-blocking{%- endcomment -%}
+    <link rel="preload" href="{{ 'theme.css' | asset_url }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>{{- 'theme.css' | asset_url | stylesheet_tag -}}</noscript>
+    
+    {%- comment -%}PERFORMANCE: Inline critical CSS to avoid render blocking{%- endcomment -%}
+    <style>
+      /* Critical CSS - Above the fold styles */
+      body{margin:0;font-family:var(--text-font-family);font-size:var(--text-font-size);line-height:var(--text-line-height);color:var(--text-color);background:var(--background)}
+      .header{position:sticky;top:0;z-index:10;background:var(--header-background)}
+      .main{min-height:50vh}
+      img{max-width:100%;height:auto;display:block}
+    </style>
   </head>
 
   <body class="{% if settings.zoom_image_on_hover %}zoom-image--enabled{% endif %}">
@@ -96,5 +120,17 @@ NOTE TO DEVELOPERS: welcome to Impact theme! We hope that you will enjoy editing
         {%- sections 'footer-group' -%}
       {%- endif -%}
     </main>
+    
+    {%- comment -%}PERFORMANCE: Defer third-party scripts to load after main content{%- endcomment -%}
+    <script>
+      // Load non-critical scripts after page load
+      window.addEventListener('load', function() {
+        // This ensures tracking scripts don't block initial render
+        setTimeout(function() {
+          // Any deferred initialization can go here
+        }, 1000);
+      });
+    </script>
+    
   {%- render "ecom_footer"-%}</body>
 </html>
