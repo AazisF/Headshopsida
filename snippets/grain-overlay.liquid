@@ -1,0 +1,18 @@
+{%- comment -%}
+  Grain Overlay Effect
+  
+  This snippet adds a full-screen grain effect overlay to the entire site.
+  Uses a static grain image with CSS animation for better performance.
+  Low opacity makes the background barely visible.
+  
+  Usage:
+  {% render 'grain-overlay' %}
+{%- endcomment -%}
+
+{%- if settings.grain_overlay_enabled and settings.grain_overlay_image != blank -%}
+  {%- liquid
+    assign opacity = settings.grain_overlay_opacity | default: 12 | divided_by: 100.0
+    assign grain_image_url = settings.grain_overlay_image | image_url: width: 500
+  -%}
+  <div class="grain-overlay" aria-hidden="true" style="--grain-opacity: {{ opacity }}; --grain-image: url('{{ grain_image_url }}');"></div>
+{%- endif -%}
