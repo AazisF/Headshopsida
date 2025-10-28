@@ -1,0 +1,476 @@
+{% schema %}
+{
+  "name": "GM Slider",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title_text",
+      "label": "Title",
+      "default": "Your Title Here"
+    }
+  ],
+  "presets": [
+    {
+      "name": "GM Slider",
+      "category": "Text"
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+
+ .slider-container {
+      width: 100VW;
+      height: 100vh;
+      perspective: 1500px;
+      overflow: hidden;
+      position: relative;
+      left:0;
+    }
+    
+    .slider {
+      display: flex;
+      height: 100%;
+      transform-style: preserve-3d;
+      cursor: grab;
+      will-change: transform;
+    }
+    
+    .slide {
+      min-width: 100vw;
+      height: 100%;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
+    
+    .slide-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.8);
+      transform: translateZ(-500px) scale(1.5);
+    }
+    
+    .slide-img {
+      width: 380px;
+      height: 300px;
+      max-width: 60%;
+      max-height: 35%;
+      object-fit: cover;
+      z-index: 2;
+      transform: perspective(800px) rotateY(20deg) translateZ(200px);
+      transition: transform 1s ease;
+      backface-visibility: hidden;
+      position: relative;
+    }
+    
+    .slide-content {
+      text-align: center;
+      color: #fff;
+      z-index: 3;
+      padding: 20px;
+      transform: translateZ(100px);
+    }
+    
+    .slide-content h2 {
+      font-size: 1.8em;
+      margin-bottom: 20px;
+      text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+    
+    .slide-content a {
+      display: inline-block;
+      padding: 10px 24px;
+      background: #fff;
+      color: #000;
+      text-decoration: none;
+      font-weight: 300;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      min-width: 130px;
+      height: 36px;
+      font-size: 10px;
+      box-sizing: border-box;
+    }
+    
+    .slide-content a::before,
+    .slide-content a::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.4s ease;
+    }
+    
+    .slide-content a::before { content: "DISCOVER"; background: #fff; color: #000; transform: translateY(0);}
+    .slide-content a::after { content: "SHOP NOW"; background: #fff; color: #000; transform: translateY(100%);}
+    .slide-content a:hover::before { transform: translateY(-100%);}
+    .slide-content a:hover::after { transform: translateY(0);}
+    
+    .tooltip {
+      position: absolute;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 100;
+      left: 0;
+      top: 0;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 1024px) {
+      .slide-img { width: 320px; height: 240px; }
+      .slide-content h2 { font-size: 1.4rem; }
+      .slide-content a { font-size: 11px; padding: 7px 18px; min-width: 110px; height: 32px; }
+    }
+    
+    @media (max-width: 768px) {
+      html, body { height: auto; overflow: auto; }
+      .slider-container { height: 65vh; min-height: 400px; perspective: 900px; }
+      .slide-img { width: 180px; height: 140px; max-width: 70%; }
+      .slide-content h2 { font-size: 0.85rem; margin-bottom: 8px; }
+      .slide-content a { min-width: 85px; height: 26px; font-size: 7.5px; padding: 3px 8px; }
+    }
+    
+    @media (max-width: 480px) {
+      .slider-container { height: 60vh; min-height: 350px; perspective: 1000px; }
+      .slide-img { width: 140px; height: 120px; }
+      .slide-content h2 { font-size: 0.7rem; margin-bottom: 6px; }
+      .slide-content a { min-width: 75px; height: 22px; font-size: 6.5px; padding: 2px 6px; }
+    }
+    
+    @media (max-width: 360px) {
+      .slider-container { height: 50vh; perspective: 1000px; }
+      .slide-content { padding: 0px; }
+      .slide-img { width: 120px; height: 100px; margin-top: 30px; }
+      .slide-content h2 { font-size: 0.5rem; margin: 14px 0px; }
+      .slide-content a { min-width: 65px; height: 20px; font-size: 6px; padding: 2px 4px; }
+    }
+
+
+{% endstylesheet %}
+
+<section class="gm-slider">
+  <h2>{{ section.settings.title_text }}</h2>
+
+
+  <div class="slider-container">
+    <div class="slider" id="slider"></div>
+    <div class="tooltip" id="tooltip">CLICK & DRAG</div>
+  </div>
+
+  <script>
+    const slidesData = [
+      {
+        background: 'https://patta.nl/cdn/shop/files/FCB_BACKGROUND_3X2_ca1191d4-111d-4b78-a0f4-15e81610becf.png?v=1736866857&width=2560',
+        image: 'https://patta.nl/cdn/shop/files/patta-ask-phill-case-study-cover.png?v=1736430705&width=1042',
+        title: 'Nike FC Barcelona x Patta',
+        button: '/collections/barcelona'
+      },
+      {
+        background: 'https://patta.nl/cdn/shop/files/converse-bg-desktop.jpg?v=1736430438&width=1920',
+        image: 'https://patta.nl/cdn/shop/files/5_CONV_-12.jpg?v=1733329385&width=1042',
+        title: "Patta x Converse '20 Down'",
+        button: '/collections/nike-patta'
+      },
+      {
+        background: 'https://patta.nl/cdn/shop/files/running-bg-desktop.jpg?v=1736430436&width=1920',
+        image: 'https://patta.nl/cdn/shop/files/PATTA-X-NIKE-HURACHEYELLOW_HI-RE.jpg?v=1757610086&width=1042',
+        title: 'Nike x Patta',
+        button: '/collections/running'
+      }
+    ];
+
+    const MULTIPLY_BEFORE = 5;
+    const MULTIPLY_AFTER = 5;
+    const slider = document.getElementById('slider');
+    const tooltip = document.getElementById('tooltip');
+
+    // Create slides: [ABC(before)]*5 + ABC(current) + [ABC(after)]*5
+    const repeatedSlides = [];
+
+    // Add 5 copies before (ABC before)
+    for (let i = 0; i < MULTIPLY_BEFORE; i++) {
+      slidesData.forEach(sl => repeatedSlides.push({ ...sl, id: `before-${i}-${sl.title}` }));
+    }
+
+    // Add current ABC pattern (original)
+    slidesData.forEach(sl => repeatedSlides.push({ ...sl, id: `current-${sl.title}` }));
+
+    // Add 5 copies after (ABC after)
+    for (let i = 0; i < MULTIPLY_AFTER; i++) {
+      slidesData.forEach(sl => repeatedSlides.push({ ...sl, id: `after-${i}-${sl.title}` }));
+    }
+
+    repeatedSlides.forEach(sl => {
+      const div = document.createElement('div');
+      div.className = 'slide';
+      div.innerHTML = `
+        <div class="slide-bg" style="background-image:url('${sl.background}')"></div>
+        <img class="slide-img" src="${sl.image}" alt="${sl.title} Collection">
+        <div class="slide-content"><h2>${sl.title}</h2><a href="${sl.button}">Shop Collection</a></div>
+      `;
+      slider.appendChild(div);
+    });
+
+    const slides = [...slider.querySelectorAll('.slide')];
+    let slideWidth = window.innerWidth;
+    let totalSlides = slides.length;
+    let currentTranslate = -slideWidth; // show first fully
+    let startX = 0, isDragging = false;
+
+    // Auto-slide functionality
+    let autoSlideInterval = null;
+    let isPaused = false;
+    const autoSlideDelay = 6000; // 6 seconds between slides
+
+    // Calculate center position for main content
+    // Main content starts at slide index: MULTIPLY_BEFORE * 3
+    const mainContentStartIndex = MULTIPLY_BEFORE * 3; // 5 * 3 = 15
+    const centerTranslate = -(mainContentStartIndex * slideWidth) - slideWidth;
+
+    // Set initial position to center the main content
+    currentTranslate = centerTranslate;
+
+    // Get container height for mobile responsiveness
+    const getContainerHeight = () => {
+      if (window.innerWidth <= 320) return window.innerHeight * 0.5;
+      if (window.innerWidth <= 480) return window.innerHeight * 0.6;
+      if (window.innerWidth <= 768) return window.innerHeight * 0.7;
+      return window.innerHeight;
+    };
+
+    // Auto-slide functions
+    function startAutoSlide() {
+      if (!isPaused) {
+        autoSlideInterval = setInterval(() => {
+          moveToNextSlide();
+        }, autoSlideDelay);
+      }
+    }
+
+    function stopAutoSlide() {
+      if (autoSlideInterval) {
+        clearInterval(autoSlideInterval);
+        autoSlideInterval = null;
+      }
+    }
+
+    function moveToNextSlide() {
+      currentTranslate -= slideWidth;
+      slider.style.transition = 'transform 0.6s ease';
+      slider.style.transform = `translateX(${currentTranslate}px)`;
+      update3D(currentTranslate);
+
+      // Wrap around seamlessly
+      setTimeout(() => {
+        const totalSlideWidth = slides.length * slideWidth;
+        if (Math.abs(currentTranslate) >= totalSlideWidth - slideWidth * 3) {
+          // Jump back to the center equivalent without animation
+          currentTranslate = -(MULTIPLY_BEFORE * 3 + 1) * slideWidth; // center position
+          slider.style.transition = 'none';
+          slider.style.transform = `translateX(${currentTranslate}px)`;
+          update3D(currentTranslate);
+        }
+      }, 610);
+    }
+
+    function pauseAutoSlide() {
+      isPaused = true;
+      stopAutoSlide();
+    }
+
+    function resumeAutoSlide() {
+      isPaused = false;
+      startAutoSlide();
+    }
+
+    function update3D(pos) {
+      slides.forEach((s, i) => {
+        const offset = (i * slideWidth + pos) / slideWidth;
+
+        // Enhanced cylindrical effect - increased rotation range
+        const rotationAngle = window.innerWidth <= 768 ? -25 : -35;
+        const angle = offset * rotationAngle;
+
+        // More dramatic z-depth variation for cylindrical effect
+        const baseZ = window.innerWidth <= 768 ? 200 : 300;
+        const zVariation = Math.cos(offset * Math.PI / 2) * baseZ;
+        const z = zVariation - Math.abs(angle) * 2;
+
+        // Apply cylindrical rotation and depth
+        s.style.transform = `rotateY(${angle}deg) translateZ(${z}px)`;
+
+        const img = s.querySelector('.slide-img');
+        if (img) {
+          // Enhanced image effects for cylindrical appearance
+          const imgAngle = angle * (window.innerWidth <= 768 ? 1.1 : 1.2);
+
+          // More dramatic scaling based on distance
+          const scaleBase = window.innerWidth <= 768 ? 0.05 : 0.08;
+          const imgScale = 1 + Math.abs(angle) * scaleBase;
+
+          // Enhanced opacity falloff
+          const opacityBase = window.innerWidth <= 768 ? 0.4 : 0.5;
+          const opacity = Math.max(0.15, 1 - Math.abs(offset) * opacityBase);
+
+          // More pronounced blur effect
+          const blurBase = window.innerWidth <= 768 ? 0.8 : 1.2;
+          const blur = Math.abs(offset) * blurBase;
+
+          // Dynamic z-depth for images
+          const translateZ = Math.max(50, baseZ - Math.abs(angle) * 1.5);
+
+          img.style.transform = `translateZ(${translateZ}px) rotateY(${imgAngle}deg) scale(${imgScale})`;
+          img.style.opacity = opacity;
+          img.style.filter = `blur(${blur}px) brightness(${0.7 + opacity * 0.3})`;
+        }
+
+        // Enhanced content effects
+        const content = s.querySelector('.slide-content');
+        if (content) {
+          const contentOpacity = Math.max(0.3, 1 - Math.abs(offset) * 0.4);
+          content.style.opacity = contentOpacity;
+          content.style.transform = `translateZ(${Math.max(20, z + 50)}px) scale(${0.8 + contentOpacity * 0.2})`;
+        }
+      });
+    }
+
+    function wrapPosition(value) {
+      // Each set of slides (ABC) is 3 slides wide
+      const slideSetWidth = slideWidth * 3;
+      const totalSlideSets = MULTIPLY_BEFORE + 1 + MULTIPLY_AFTER; // 11 sets
+
+      // Calculate current position relative to slide sets
+      const currentSetPosition = Math.floor(Math.abs(value) / slideSetWidth);
+
+      // Left boundary: if we've scrolled past the first buffer set
+      const leftBoundary = -(MULTIPLY_BEFORE * slideSetWidth + slideSetWidth);
+      // Right boundary: if we've scrolled past the last buffer set
+      const rightBoundary = MULTIPLY_AFTER * slideSetWidth + slideSetWidth;
+
+      // If we've gone too far left (past first buffer)
+      if (value < leftBoundary) {
+        // Wrap to the right side (after last buffer)
+        const newPosition = -(MULTIPLY_BEFORE * slideSetWidth + slideSetWidth);
+        return newPosition;
+      }
+
+      // If we've gone too far right (past last buffer)
+      if (value > rightBoundary) {
+        // Wrap to the left side (before first buffer)
+        const newPosition = -(MULTIPLY_BEFORE * slideSetWidth + slideSetWidth);
+        return newPosition;
+      }
+
+      return value;
+    }
+
+    // Set initial container height
+    slider.style.height = `${getContainerHeight()}px`;
+    slider.style.transform = `translateX(${currentTranslate}px)`;
+    update3D(currentTranslate);
+
+    // Updated endDrag to wrap seamlessly
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      slider.style.cursor = 'grab';
+      const endX = e.clientX;
+      const delta = endX - startX;
+
+      const threshold = window.innerWidth <= 768 ? 30 : 50;
+
+      if (Math.abs(delta) > threshold) {
+        currentTranslate += delta < 0 ? -slideWidth : slideWidth;
+      }
+
+      slider.style.transition = 'transform 0.6s ease';
+      slider.style.transform = `translateX(${currentTranslate}px)`;
+      update3D(currentTranslate);
+
+      // Wrap around seamlessly
+      setTimeout(() => {
+        const totalSlideWidth = slides.length * slideWidth;
+        if (Math.abs(currentTranslate) >= totalSlideWidth - slideWidth * 3) {
+          currentTranslate = -(MULTIPLY_BEFORE * 3 + 1) * slideWidth;
+          slider.style.transition = 'none';
+          slider.style.transform = `translateX(${currentTranslate}px)`;
+          update3D(currentTranslate);
+        }
+        if (!isDragging) resumeAutoSlide();
+      }, 610);
+    }
+
+    slider.addEventListener('pointerdown', e => {
+      isDragging = true;
+      startX = e.clientX;
+      pauseAutoSlide(); // Pause auto-slide during interaction
+      slider.style.transition = 'none';
+    });
+
+    slider.addEventListener('pointermove', (e) => {
+      tooltip.style.opacity = 1;
+      tooltip.style.left = `${e.clientX + 15}px`;
+      tooltip.style.top = `${e.clientY + 15}px`;
+    });
+
+    slider.addEventListener('pointerup', endDrag);
+    slider.addEventListener('pointerleave', () => {
+      tooltip.style.opacity = 0;
+    });
+
+    // Responsive container height for mobile
+    window.addEventListener('resize', () => {
+      slideWidth = window.innerWidth;
+      slider.style.height = `${getContainerHeight()}px`;
+      slider.style.transition = 'none';
+      slider.style.transform = `translateX(${currentTranslate}px)`;
+      update3D(currentTranslate);
+    });
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        slideWidth = window.innerWidth;
+        slider.style.height = `${getContainerHeight()}px`;
+        slider.style.transition = 'none';
+        slider.style.transform = `translateX(${currentTranslate}px)`;
+        update3D(currentTranslate);
+      }, 100);
+    });
+
+
+    // Initialize auto-slide
+    setTimeout(() => {
+      startAutoSlide();
+    }, 1000); // Start auto-slide after 1 second
+
+  </script>
+</section>
+
+
+  
+

@@ -1,0 +1,788 @@
+{%- liquid
+  assign left_product = section.settings.left_product
+  assign right_product = section.settings.right_product
+-%}
+
+<style>
+  .product-cards-split-{{ section.id }} {
+    padding: {{ section.settings.section_padding_top }}px 0 {{ section.settings.section_padding_bottom }}px;
+    background: {{ section.settings.section_background }};
+  }
+
+  .product-cards-split-{{ section.id }} .cards-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .product-cards-split-{{ section.id }} .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: {{ section.settings.gap_mobile }}px;
+  }
+
+  @media (min-width: 750px) {
+    .product-cards-split-{{ section.id }} .cards-grid {
+      grid-template-columns: {{ section.settings.left_width }}% {{ section.settings.right_width }}%;
+      gap: {{ section.settings.gap_desktop }}px;
+    }
+  }
+
+  .product-cards-split-{{ section.id }} .product-card {
+    position: relative;
+    background: {{ section.settings.card_background }};
+    border-radius: {{ section.settings.card_border_radius }}px;
+    overflow: hidden;
+    box-shadow: {{ section.settings.card_shadow }};
+  }
+
+  .product-cards-split-{{ section.id }} .card-image-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: {{ section.settings.image_aspect_ratio_mobile }}%;
+    overflow: hidden;
+  }
+
+  @media (min-width: 750px) {
+    .product-cards-split-{{ section.id }} .card-image-wrapper {
+      padding-bottom: {{ section.settings.image_aspect_ratio }}%;
+    }
+  }
+
+  .product-cards-split-{{ section.id }} .card-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-cards-split-{{ section.id }} .card-content {
+    padding: {{ section.settings.card_padding }}px;
+    text-align: {{ section.settings.text_alignment }};
+    background: {{ section.settings.content_overlay_background }};
+  }
+
+  .product-cards-split-{{ section.id }} .card-content--overlay-mobile {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+  }
+
+  .product-cards-split-{{ section.id }} .card-content--under-mobile {
+    position: relative;
+  }
+
+  @media (min-width: 750px) {
+    .product-cards-split-{{ section.id }} .card-content--overlay-desktop {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+    }
+
+    .product-cards-split-{{ section.id }} .card-content--under-desktop {
+      position: relative;
+    }
+  }
+
+  .product-cards-split-{{ section.id }} .card-vendor {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: {{ section.settings.vendor_color }};
+    margin-bottom: 0.5rem;
+  }
+
+  .product-cards-split-{{ section.id }} .card-title {
+    font-size: {{ section.settings.title_size_mobile }}px;
+    font-weight: 600;
+    color: {{ section.settings.title_color }};
+    margin: 0 0 0.75rem 0;
+    line-height: 1.3;
+  }
+
+  @media (min-width: 750px) {
+    .product-cards-split-{{ section.id }} .card-title {
+      font-size: {{ section.settings.title_size_desktop }}px;
+    }
+  }
+
+  .product-cards-split-{{ section.id }} .card-description {
+    font-size: 0.875rem;
+    color: {{ section.settings.description_color }};
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .product-cards-split-{{ section.id }} .card-price {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: {{ section.settings.price_color }};
+    margin-bottom: 1.25rem;
+  }
+
+  .product-cards-split-{{ section.id }} .card-price .compare-price {
+    font-size: 1rem;
+    font-weight: 400;
+    color: {{ section.settings.compare_price_color }};
+    text-decoration: line-through;
+    margin-right: 0.5rem;
+  }
+
+  .product-cards-split-{{ section.id }} .add-to-cart-button {
+    display: inline-block;
+    padding: {{ section.settings.button_padding_vertical }}px {{ section.settings.button_padding_horizontal }}px;
+    background: {{ section.settings.button_background }};
+    color: {{ section.settings.button_text_color }};
+    border: 2px solid {{ section.settings.button_border_color }};
+    border-radius: {{ section.settings.button_border_radius }}px;
+    font-size: {{ section.settings.button_font_size }}px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: {{ section.settings.button_width }};
+  }
+
+  .product-cards-split-{{ section.id }} .add-to-cart-button:hover {
+    background: {{ section.settings.button_hover_background }};
+    color: {{ section.settings.button_hover_text_color }};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .product-cards-split-{{ section.id }} .add-to-cart-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Hide secure checkout badges */
+  .product-cards-split-{{ section.id }} .payment-icons,
+  .product-cards-split-{{ section.id }} .secure-checkout,
+  .product-cards-split-{{ section.id }} .payment-badges,
+  .product-cards-split-{{ section.id }} .trust-badges,
+  .product-cards-split-{{ section.id }} .payment-methods,
+  .product-cards-split-{{ section.id }} form .payment-icons,
+  .product-cards-split-{{ section.id }} form .secure-checkout,
+  .product-cards-split-{{ section.id }} form .payment-badges,
+  .product-cards-split-{{ section.id }} form .trust-badges,
+  .product-cards-split-{{ section.id }} form .payment-methods {
+    display: none !important;
+  }
+</style>
+
+<div class="product-cards-split-{{ section.id }}">
+  <div class="cards-container">
+    <div class="cards-grid">
+      
+      {%- comment -%} Left Card {%- endcomment -%}
+      <div class="product-card">
+        {%- if section.settings.left_image != blank -%}
+          <div class="card-image-wrapper">
+            <img 
+              class="card-image"
+              src="{{ section.settings.left_image | image_url: width: 1000 }}"
+              srcset="{{ section.settings.left_image | image_url: width: 600 }} 600w,
+                      {{ section.settings.left_image | image_url: width: 800 }} 800w,
+                      {{ section.settings.left_image | image_url: width: 1000 }} 1000w,
+                      {{ section.settings.left_image | image_url: width: 1200 }} 1200w"
+              sizes="(min-width: 750px) 50vw, 100vw"
+              alt="{{ section.settings.left_image.alt | escape }}"
+              loading="lazy"
+              width="{{ section.settings.left_image.width }}"
+              height="{{ section.settings.left_image.height }}">
+          </div>
+        {%- endif -%}
+
+        <div class="card-content card-content--{{ section.settings.content_position_mobile }}-mobile card-content--{{ section.settings.content_position_desktop }}-desktop">
+          {%- if section.settings.left_subheading != blank -%}
+            <p class="card-vendor">{{ section.settings.left_subheading }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.left_title != blank -%}
+            <h3 class="card-title">{{ section.settings.left_title }}</h3>
+          {%- endif -%}
+
+          {%- if section.settings.left_description != blank -%}
+            <div class="card-description">
+              {{ section.settings.left_description }}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.show_price and left_product != blank -%}
+            <div class="card-price">
+              {%- if left_product.compare_at_price > left_product.price -%}
+                <span class="compare-price">{{ left_product.compare_at_price | money }}</span>
+              {%- endif -%}
+              <span class="sale-price">{{ left_product.price | money }}</span>
+            </div>
+          {%- endif -%}
+
+          {%- if left_product != blank -%}
+            <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="id" value="{{ left_product.selected_or_first_available_variant.id }}">
+              <button 
+                type="submit" 
+                class="add-to-cart-button"
+                {% unless left_product.available %}disabled{% endunless %}>
+                {%- if left_product.available -%}
+                  {{ section.settings.button_text }}
+                {%- else -%}
+                  {{ section.settings.sold_out_text }}
+                {%- endif -%}
+              </button>
+            </form>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} Right Card {%- endcomment -%}
+      <div class="product-card">
+        {%- if section.settings.right_image != blank -%}
+          <div class="card-image-wrapper">
+            <img 
+              class="card-image"
+              src="{{ section.settings.right_image | image_url: width: 1000 }}"
+              srcset="{{ section.settings.right_image | image_url: width: 600 }} 600w,
+                      {{ section.settings.right_image | image_url: width: 800 }} 800w,
+                      {{ section.settings.right_image | image_url: width: 1000 }} 1000w,
+                      {{ section.settings.right_image | image_url: width: 1200 }} 1200w"
+              sizes="(min-width: 750px) 50vw, 100vw"
+              alt="{{ section.settings.right_image.alt | escape }}"
+              loading="lazy"
+              width="{{ section.settings.right_image.width }}"
+              height="{{ section.settings.right_image.height }}">
+          </div>
+        {%- endif -%}
+
+        <div class="card-content card-content--{{ section.settings.content_position_mobile }}-mobile card-content--{{ section.settings.content_position_desktop }}-desktop">
+          {%- if section.settings.right_subheading != blank -%}
+            <p class="card-vendor">{{ section.settings.right_subheading }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.right_title != blank -%}
+            <h3 class="card-title">{{ section.settings.right_title }}</h3>
+          {%- endif -%}
+
+          {%- if section.settings.right_description != blank -%}
+            <div class="card-description">
+              {{ section.settings.right_description }}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.show_price and right_product != blank -%}
+            <div class="card-price">
+              {%- if right_product.compare_at_price > right_product.price -%}
+                <span class="compare-price">{{ right_product.compare_at_price | money }}</span>
+              {%- endif -%}
+              <span class="sale-price">{{ right_product.price | money }}</span>
+            </div>
+          {%- endif -%}
+
+          {%- if right_product != blank -%}
+            <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="id" value="{{ right_product.selected_or_first_available_variant.id }}">
+              <button 
+                type="submit" 
+                class="add-to-cart-button"
+                {% unless right_product.available %}disabled{% endunless %}>
+                {%- if right_product.available -%}
+                  {{ section.settings.button_text }}
+                {%- else -%}
+                  {{ section.settings.sold_out_text }}
+                {%- endif -%}
+              </button>
+            </form>
+          {%- endif -%}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product Cards Split",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Left Card"
+    },
+    {
+      "type": "image_picker",
+      "id": "left_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "left_subheading",
+      "label": "Subheading",
+      "default": "NEW ARRIVAL"
+    },
+    {
+      "type": "text",
+      "id": "left_title",
+      "label": "Title",
+      "default": "Product Name"
+    },
+    {
+      "type": "richtext",
+      "id": "left_description",
+      "label": "Description",
+      "default": "<p>Add your custom description here. This text is fully customizable.</p>"
+    },
+    {
+      "type": "product",
+      "id": "left_product",
+      "label": "Product (for Add to Cart)",
+      "info": "Select product for Add to Cart button functionality"
+    },
+    {
+      "type": "header",
+      "content": "Right Card"
+    },
+    {
+      "type": "image_picker",
+      "id": "right_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "right_subheading",
+      "label": "Subheading",
+      "default": "BEST SELLER"
+    },
+    {
+      "type": "text",
+      "id": "right_title",
+      "label": "Title",
+      "default": "Product Name"
+    },
+    {
+      "type": "richtext",
+      "id": "right_description",
+      "label": "Description",
+      "default": "<p>Add your custom description here. This text is fully customizable.</p>"
+    },
+    {
+      "type": "product",
+      "id": "right_product",
+      "label": "Product (for Add to Cart)",
+      "info": "Select product for Add to Cart button functionality"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1800,
+      "step": 50,
+      "unit": "px",
+      "label": "Container width",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "left_width",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "label": "Left card width",
+      "default": 50,
+      "info": "Desktop only. Right card will fill remaining space."
+    },
+    {
+      "type": "range",
+      "id": "right_width",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "label": "Right card width",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between cards (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between cards (mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding bottom",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Card Style"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "content_overlay_background",
+      "label": "Content overlay background",
+      "default": "rgba(0, 0, 0, 0.7)",
+      "info": "Background for text and button area overlaying the image"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card corner radius",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "card_shadow",
+      "label": "Card shadow",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "0 2px 8px rgba(0,0,0,0.08)",
+          "label": "Small"
+        },
+        {
+          "value": "0 4px 16px rgba(0,0,0,0.12)",
+          "label": "Medium"
+        },
+        {
+          "value": "0 8px 24px rgba(0,0,0,0.16)",
+          "label": "Large"
+        }
+      ],
+      "default": "0 4px 16px rgba(0,0,0,0.12)"
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Card content padding",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "range",
+      "id": "image_aspect_ratio",
+      "min": 50,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Image aspect ratio (desktop)",
+      "default": 140,
+      "info": "140% = portrait (2896×4096), 100% = square, 75% = landscape"
+    },
+    {
+      "type": "range",
+      "id": "image_aspect_ratio_mobile",
+      "min": 50,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Image aspect ratio (mobile)",
+      "default": 140,
+      "info": "Separate control for mobile devices. 140% = portrait (2896×4096)"
+    },
+    {
+      "type": "header",
+      "content": "Content Position"
+    },
+    {
+      "type": "select",
+      "id": "content_position_mobile",
+      "label": "Content position (mobile)",
+      "options": [
+        {
+          "value": "overlay",
+          "label": "Overlay on image"
+        },
+        {
+          "value": "under",
+          "label": "Under image"
+        }
+      ],
+      "default": "overlay",
+      "info": "Choose whether text overlays the image or appears below it on mobile"
+    },
+    {
+      "type": "select",
+      "id": "content_position_desktop",
+      "label": "Content position (desktop)",
+      "options": [
+        {
+          "value": "overlay",
+          "label": "Overlay on image"
+        },
+        {
+          "value": "under",
+          "label": "Under image"
+        }
+      ],
+      "default": "overlay",
+      "info": "Choose whether text overlays the image or appears below it on desktop"
+    },
+    {
+      "type": "header",
+      "content": "Content Display"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show product price",
+      "default": true,
+      "info": "Shows price from selected product"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size (mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "min": 18,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size (desktop)",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "vendor_color",
+      "label": "Vendor color",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "compare_price_color",
+      "label": "Compare at price color",
+      "default": "#999999"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_text",
+      "label": "Sold out text",
+      "default": "Sold Out"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Button corner radius",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "button_padding_vertical",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Button padding (vertical)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_padding_horizontal",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Button padding (horizontal)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "button_width",
+      "label": "Button width",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "100%",
+          "label": "Full width"
+        }
+      ],
+      "default": "100%"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Button border",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Button hover text",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Cards Split",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

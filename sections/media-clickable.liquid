@@ -1,0 +1,824 @@
+{%- unless section.settings.full_width -%}
+  {%- render 'section-spacing-collapsing' -%}
+{%- endunless -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    {%- if section.settings.full_width -%}
+      --section-outer-spacing-block: 0;
+      --section-outer-spacing-inline: 0;
+    {%- endif -%}
+
+    --content-over-media-overlay: {{ section.settings.overlay_color.rgb }} / {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+
+    {%- if section.settings.allow_transparent_header -%}
+      margin-block-start: calc(-1 * var(--header-height) * var(--section-is-first));
+    {%- endif -%}
+
+    {%- if section.settings.background_color != blank -%}
+      background-color: {{ section.settings.background_color }} !important;
+    {%- endif -%}
+  }
+
+  {%- unless section.settings.full_width -%}
+    #shopify-section-{{ section.id }}:first-child .section[allow-transparent-header] {
+      padding-block-start: max(var(--section-inner-max-spacing-block), var(--header-height));
+    }
+  {%- endunless -%}
+
+  {%- if section.settings.full_width -%}
+    #shopify-section-{{ section.id }} .section {
+      padding-inline: 0;
+      {%- if section.settings.background_color != blank -%}
+        background-color: transparent;
+      {%- endif -%}
+    }
+
+    #shopify-section-{{ section.id }} .content-over-media {
+      max-width: {{ settings.page_width }}px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+
+    @media screen and (max-width: {{ settings.page_width | plus: 1 }}px) {
+      #shopify-section-{{ section.id }} .content-over-media {
+        max-width: 100%;
+        border-radius: 0;
+      }
+    }
+  {%- endif -%}
+
+  /* Custom styles for clickable media and bottom-left button */
+  #shopify-section-{{ section.id }} .media-clickable-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  #shopify-section-{{ section.id }} .media-clickable-overlay:focus {
+    outline: 2px solid var(--focus-color, #ffffff);
+    outline-offset: 2px;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-left-content {
+    position: absolute;
+    bottom: 2rem;
+    left: 2rem;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-left-text {
+    color: {{ section.settings.bottom_text_color | default: '#ffffff' }};
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin: 0;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 4px 16px rgba(0,0,0,0.6);
+  }
+
+  #shopify-section-{{ section.id }} .bottom-left-button {
+    background-color: {{ section.settings.bottom_button_bg | default: '#000000' }};
+    color: {{ section.settings.bottom_button_text_color | default: '#ffffff' }};
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  #shopify-section-{{ section.id }} .bottom-left-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    opacity: 0.9;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-left-button:focus {
+    outline: 2px solid {{ section.settings.bottom_button_text_color | default: '#ffffff' }};
+    outline-offset: 2px;
+  }
+
+  /* Image button styles */
+  #shopify-section-{{ section.id }} .bottom-left-button.image-button {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: inline-block !important;
+    line-height: 0 !important;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-left-button.image-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4) !important;
+    opacity: 1;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-left-button.image-button img {
+    display: block !important;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+    max-width: {{ section.settings.button_image_width | default: 120 }}px;
+    height: auto;
+    width: auto;
+    vertical-align: top;
+  }
+
+  /* Debug styles for image button - remove these once working */
+  #shopify-section-{{ section.id }} .debug-image-button {
+    border: 2px solid red !important;
+    background: rgba(255, 0, 0, 0.2) !important;
+    min-width: 50px !important;
+    min-height: 30px !important;
+  }
+
+  /* Mobile responsive adjustments */
+  @media (max-width: 740px) {
+    #shopify-section-{{ section.id }} .bottom-left-content {
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+    }
+
+    #shopify-section-{{ section.id }} .bottom-left-text {
+      font-size: 0.8rem;
+    }
+
+    #shopify-section-{{ section.id }} .bottom-left-button {
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8rem;
+      width: 100%;
+      text-align: center;
+    }
+
+    #shopify-section-{{ section.id }} .bottom-left-button.image-button {
+      width: auto !important;
+      text-align: left !important;
+    }
+
+    #shopify-section-{{ section.id }} .bottom-left-button.image-button img {
+      max-width: {{ section.settings.button_image_width_mobile | default: 100 }}px;
+    }
+  }
+
+  /* Ensure content blocks stay above clickable overlay but below bottom-left content */
+  #shopify-section-{{ section.id }} .content-over-media > div:last-child {
+    z-index: 5;
+    position: relative;
+  }
+
+  /* Image specific styles */
+  #shopify-section-{{ section.id }} .media-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+
+<div {% render 'section-properties' %} {% if section.settings.allow_transparent_header %}allow-transparent-header{% endif %}>
+  {%- capture class -%}content-over-media {% if section.settings.media_size != 'auto' %}content-over-media--{{ section.settings.media_size }}{% endif %} {% if section.settings.full_width %}full-bleed{% else %}shadow-block rounded-lg{% endif %}{%- endcapture -%}
+
+  <div {% render 'surface', class: class, text_color: section.settings.text_color %} style="position: relative;">
+    
+    {%- comment -%} Media Content - Video or Image {%- endcomment -%}
+    {%- if section.settings.media_type == 'video' -%}
+      {%- comment -%} Video Logic {%- endcomment -%}
+      {%- capture poster -%}
+        {%- assign poster_image = section.settings.poster | default: section.settings.video.preview_image -%}
+
+        {%- if section.settings.autoplay == false and poster_image != blank -%}
+          {%- capture sizes -%}{% if section.settings.full_width %}(min-width: {{ settings.page_width }}px) {{ settings.page_width }}px, 100vw{% else %}(max-width: 740px) calc(100vw - 40px), (max-width: 999px) calc(100vw - 64px), min({{ settings.page_width }}px, 100vw - 96px){% endif %}{%- endcapture -%}
+          {{- poster_image | image_url: width: poster_image.width | image_tag: sizes: sizes, widths: '200,300,400,500,600,700,800,900,1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,3200' -}}
+        {%- endif -%}
+      {%- endcapture -%}
+
+      {%- if section.settings.video -%}
+        {%- if section.settings.autoplay -%}
+          {%- assign show_controls = false -%}
+        {%- else -%}
+          {%- assign show_controls = true -%}
+        {%- endif -%}
+
+        {%- if section.settings.mobile_video != blank -%}
+          {%- assign poster_image = section.settings.poster | default: section.settings.mobile_video.preview_image -%}
+    
+          <video-media {% if section.settings.autoplay %}autoplay{% endif %} class="sm:hidden" {% if section.settings.media_size == 'auto' %}style="--aspect-ratio: {{ section.settings.mobile_video.aspect_ratio }}"{% endif %}>
+            {{- section.settings.mobile_video | video_tag: class: 'object-cover sm:hidden', controls: show_controls, playsinline: true, muted: section.settings.autoplay, loop: section.settings.autoplay, preload: 'metadata', image_size: '400x' -}}
+            {{- poster_image | image_url: width: poster_image.width | image_tag: sizes: '100vw', widths: '200,300,400,500,600,700,800,900,1000,1200' -}}
+          </video-media>
+        {%- endif -%}
+
+        <video-media {% if section.settings.autoplay %}autoplay{% endif %} {% if section.settings.mobile_video != blank %}class="hidden sm:block"{% endif %} {% if section.settings.media_size == 'auto' %}style="--aspect-ratio: {{ section.settings.video.aspect_ratio }}"{% endif %}>
+          {{- section.settings.video | video_tag: playsinline: true, preload: 'metadata', muted: section.settings.autoplay, loop: section.settings.autoplay, controls: show_controls, image_size: '800x' -}}
+          {{- poster -}}
+        </video-media>
+      {%- else -%}
+        <video-media host="{{ section.settings.external_video_url.type }}" {% if section.settings.autoplay %}autoplay class="pointer-events-none"{% endif %}>
+          {{- poster -}}
+
+          <template>
+            {%- if section.settings.external_video_url.type == 'youtube' -%}
+              <iframe src="https://www.youtube.com/embed/{{ section.settings.external_video_url.id }}?playsinline=1&{% if section.settings.autoplay %}autoplay=1&controls=0&mute=1&loop=1&{% endif %}playlist={{ section.settings.external_video_url.id }}&enablejsapi=1&rel=0&modestbranding=1&origin={{ 'https://' | append: request.host | url_encode }}" allow="autoplay; encrypted-media" allowfullscreen="allowfullscreen"></iframe>
+            {%- elsif section.settings.external_video_url.type == 'vimeo' -%}
+              <iframe src="https://player.vimeo.com/video/{{ section.settings.external_video_url.id }}?autopause=1&{% if section.settings.autoplay %}background=1&autoplay=1&loop=1&muted=1&{% endif %}transparent=0&responsive=1&portrait=0&title=0&byline=0&color={{ settings.text_color | remove_first: '#' }}" allow="autoplay; encrypted-media;" allowfullscreen="allowfullscreen"></iframe>
+            {%- endif -%}
+          </template>
+        </video-media>
+      {%- endif -%}
+
+    {%- else -%}
+      {%- comment -%} Image Logic {%- endcomment -%}
+      {%- if section.settings.main_image != blank -%}
+        {%- capture sizes -%}{% if section.settings.full_width %}(min-width: {{ settings.page_width }}px) {{ settings.page_width }}px, 100vw{% else %}(max-width: 740px) calc(100vw - 40px), (max-width: 999px) calc(100vw - 64px), min({{ settings.page_width }}px, 100vw - 96px){% endif %}{%- endcapture -%}
+        
+        {%- if section.settings.mobile_image != blank -%}
+          {{- section.settings.mobile_image | image_url: width: section.settings.mobile_image.width | image_tag: class: 'media-image sm:hidden', sizes: sizes, widths: '200,300,400,500,600,700,800,900,1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,3200', alt: section.settings.main_image.alt -}}
+        {%- endif -%}
+        
+        {%- assign desktop_classes = 'media-image' -%}
+        {%- if section.settings.mobile_image != blank -%}
+          {%- assign desktop_classes = desktop_classes | append: ' hidden sm:block' -%}
+        {%- endif -%}
+        
+        {{- section.settings.main_image | image_url: width: section.settings.main_image.width | image_tag: class: desktop_classes, sizes: sizes, widths: '200,300,400,500,600,700,800,900,1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000,3200', alt: section.settings.main_image.alt -}}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- comment -%} Clickable overlay for entire media area {%- endcomment -%}
+    {%- if section.settings.clickable_url != blank -%}
+      <button class="media-clickable-overlay" onclick="window.open('{{ section.settings.clickable_url }}', '{{ section.settings.link_target | default: '_self' }}');" aria-label="Navigate to {{ section.settings.clickable_url }}">
+        <span class="sr-only">{{ section.settings.clickable_aria_label | default: 'Click to learn more' }}</span>
+      </button>
+    {%- endif -%}
+
+    {%- comment -%} Bottom-left button and text {%- endcomment -%}
+    {%- if section.settings.show_bottom_content -%}
+      <div class="bottom-left-content">
+        {%- if section.settings.bottom_text != blank -%}
+          <p class="bottom-left-text">{{ section.settings.bottom_text | escape }}</p>
+        {%- endif -%}
+        
+        {%- comment -%} Debug: Show what button type is selected {%- endcomment -%}
+        {%- comment -%} Button Type: {{ section.settings.button_type }} {%- endcomment -%}
+        {%- comment -%} Button Image Present: {{ section.settings.button_image != blank }} {%- endcomment -%}
+        
+        {%- if section.settings.button_type == 'image' -%}
+          {%- if section.settings.button_image != blank -%}
+            <a href="{{ section.settings.bottom_button_url | default: '#' }}" 
+               class="bottom-left-button image-button {% if section.settings.debug_mode %}debug-image-button{% endif %}" 
+               {% if section.settings.bottom_button_target %}target="{{ section.settings.bottom_button_target }}"{% endif %} 
+               {% if section.settings.button_image.alt %}aria-label="{{ section.settings.button_image.alt }}"{% else %}aria-label="Button image"{% endif %}>
+              {{- section.settings.button_image | image_url: width: section.settings.button_image.width | image_tag: alt: section.settings.button_image.alt | default: 'Button' -}}
+            </a>
+          {%- else -%}
+            {%- comment -%} Fallback when image button is selected but no image provided {%- endcomment -%}
+            <div style="color: red; font-size: 12px; background: rgba(255,255,255,0.8); padding: 5px; border-radius: 3px;">
+              Image button selected but no image uploaded
+            </div>
+          {%- endif -%}
+        {%- elsif section.settings.button_type == 'text' and section.settings.bottom_button_text != blank -%}
+          <a href="{{ section.settings.bottom_button_url | default: '#' }}" class="bottom-left-button" {% if section.settings.bottom_button_target %}target="{{ section.settings.bottom_button_target }}"{% endif %}>
+            {{ section.settings.bottom_button_text | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="place-self-center text-center">
+        <div class="prose">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'play' -%}
+                {%- if section.settings.media_type == 'video' and section.settings.autoplay == false -%}
+                  <button class="video-play-button" type="button" {{ block.shopify_attributes }}>
+                    <span class="sr-only">{{ 'general.accessibility.play_video' | t }}</span>
+                    {%- render 'icon' with 'play-button', width: 48, height: 48 -%}
+                  </button>
+                {%- endif -%}
+
+              {%- when 'subheading' -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="bold" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+
+              {%- when 'heading' -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="{{ block.settings.heading_tag }}" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+
+              {%- when 'richtext' -%}
+                {%- if block.settings.content != blank -%}
+                  <div {{ block.shopify_attributes }}>
+                    {{- block.settings.content -}}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'button' -%}
+                {%- if block.settings.text != blank -%}
+                  {% render 'button', content: block.settings.text, href: block.settings.url, size: block.settings.size, style: block.settings.style, background: block.settings.background, text_color: block.settings.text_color, block: block %}
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Media (Clickable)",
+  "class": "shopify-section--media-clickable",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "custom.overlay"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media Type"
+    },
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media type",
+      "options": [
+        {
+          "value": "video",
+          "label": "Video"
+        },
+        {
+          "value": "image",
+          "label": "Image"
+        }
+      ],
+      "default": "video"
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "info": "Removes spacing and enables edge-to-edge appearance on smaller screens. Media will be contained within the theme's max-width setting on larger screens.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_transparent_header",
+      "label": "Allow transparent header",
+      "info": "This setting only applies when this section is the first one.",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "media_size",
+      "label": "Media size",
+      "info": "Choose \"Original aspect ratio\" to avoid cropping.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Original aspect ratio"
+        },
+        {
+          "value": "sm",
+          "label": "Small"
+        },
+        {
+          "value": "md",
+          "label": "Medium"
+        },
+        {
+          "value": "lg",
+          "label": "Large"
+        },
+        {
+          "value": "fill",
+          "label": "Fill screen"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "header",
+      "content": "Video Settings"
+    },
+    {
+      "type": "paragraph",
+      "content": "For best visual results and avoid platform branding, use a MP4 file."
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "info": "Video are muted to allow autoplay. For best results, do not add any content on top of the video when autoplay is enabled.",
+      "default": false
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video",
+      "info": "Replaces external video if both are set."
+    },
+    {
+      "type": "video",
+      "id": "mobile_video",
+      "label": "Mobile video",
+      "info": "Default to main video if none is set."
+    },
+    {
+      "type": "video_url",
+      "id": "external_video_url",
+      "accept": ["vimeo", "youtube"],
+      "label": "Video URL",
+      "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Poster image",
+      "info": "3200 x 1600px .jpg recommended.",
+      "visible_if": "{{ section.settings.autoplay == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Image Settings"
+    },
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Main image",
+      "info": "3200 x 1600px .jpg recommended."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image",
+      "info": "Optional. Will use main image if not set."
+    },
+    {
+      "type": "header",
+      "content": "Clickable Media Settings"
+    },
+    {
+      "type": "url",
+      "id": "clickable_url",
+      "label": "Clickable URL",
+      "info": "Make the entire media area clickable to redirect to this URL. Leave blank to disable."
+    },
+    {
+      "type": "select",
+      "id": "link_target",
+      "label": "Link target",
+      "options": [
+        {
+          "value": "_self",
+          "label": "Same window"
+        },
+        {
+          "value": "_blank",
+          "label": "New window"
+        }
+      ],
+      "default": "_self"
+    },
+    {
+      "type": "text",
+      "id": "clickable_aria_label",
+      "label": "Accessibility label",
+      "default": "Click to learn more",
+      "info": "Screen reader description for the clickable area."
+    },
+    {
+      "type": "header",
+      "content": "Bottom-Left Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bottom_content",
+      "label": "Show bottom-left content",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "bottom_text",
+      "label": "Text above button",
+      "info": "Text that appears above the bottom-left button."
+    },
+    {
+      "type": "color",
+      "id": "bottom_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "button_type",
+      "label": "Button type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text button"
+        },
+        {
+          "value": "image",
+          "label": "Image button"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "bottom_button_text",
+      "label": "Button text",
+      "default": "Learn More",
+      "info": "Only used for text buttons"
+    },
+    {
+      "type": "image_picker",
+      "id": "button_image",
+      "label": "Button image",
+      "info": "Only used for image buttons. Recommended size: 120x40px"
+    },
+    {
+      "type": "range",
+      "id": "button_image_width",
+      "label": "Button image width (desktop)",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "button_image_width_mobile",
+      "label": "Button image width (mobile)",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "url",
+      "id": "bottom_button_url",
+      "label": "Button URL"
+    },
+    {
+      "type": "select",
+      "id": "bottom_button_target",
+      "label": "Button link target",
+      "options": [
+        {
+          "value": "",
+          "label": "Same window"
+        },
+        {
+          "value": "_blank",
+          "label": "New window"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "bottom_button_bg",
+      "label": "Button background",
+      "default": "#000000",
+      "info": "Only used for text buttons"
+    },
+    {
+      "type": "color",
+      "id": "bottom_button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff",
+      "info": "Only used for text buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug mode",
+      "info": "Shows red border around image button for debugging. Turn off in production.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "info": "Applied to full-width area outside the media container"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 30
+    }
+  ],
+  "blocks": [
+    {
+      "type": "play",
+      "name": "Play button",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Play button is hidden when autoplay is enabled or when using image media."
+        }
+      ]
+    },
+    {
+      "type": "subheading",
+      "name": "Subheading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Subheading"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Style",
+          "options": [
+            {
+              "value": "h0",
+              "label": "XX-Large"
+            },
+            {
+              "value": "h1",
+              "label": "X-Large"
+            },
+            {
+              "value": "h2",
+              "label": "Large"
+            },
+            {
+              "value": "h3",
+              "label": "Medium"
+            },
+            {
+              "value": "h4",
+              "label": "Small"
+            },
+            {
+              "value": "h5",
+              "label": "X-Small"
+            },
+            {
+              "value": "h6",
+              "label": "XX-Small"
+            }
+          ],
+          "default": "h1"
+        }
+      ]
+    },
+    {
+      "name": "Paragraph",
+      "type": "richtext",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Use media to showcase product features or to create a unique atmosphere on your store.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "fill",
+              "label": "Fill"
+            }
+          ],
+          "default": "outline"
+        },
+        {
+          "type": "select",
+          "id": "size",
+          "label": "Size",
+          "options": [
+            {
+              "value": "sm",
+              "label": "Small"
+            },
+            {
+              "value": "base",
+              "label": "Medium"
+            },
+            {
+              "value": "lg",
+              "label": "Large"
+            },
+            {
+              "value": "xl",
+              "label": "X-Large"
+            }
+          ],
+          "default": "lg"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Button text"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#ffffff"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Media (Clickable)",
+      "category": "Media",
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "text": "Media Hero"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

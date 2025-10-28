@@ -1,0 +1,391 @@
+{%- render 'section-spacing-collapsing' -%}
+
+<style>
+  {%- assign section_background = section.settings.background | default: settings.background -%}
+  {%- assign card_background = section.settings.product_card_background | default: settings.product_card_background -%}
+  {%- assign card_blends = false -%}
+
+  {%- unless section_background != 'rgba(0,0,0,0)' and card_background != 'rgba(0,0,0,0)' and section_background != card_background -%}
+    {%- assign card_blends = true -%}
+  {%- endunless -%}
+
+  #shopify-section-{{ section.id }} .product-list {
+    --product-list-gap: {% if section.settings.stack_products and section.settings.products_per_row_mobile == '2' %}{% if card_blends %}var(--product-list-row-gap){% endif %} var(--spacing-2){% else %}var(--product-list-row-gap) var(--product-list-column-gap){% endif %};
+    --product-list-items-per-row: {{ section.settings.products_per_row_mobile | times: 1 }};
+    --product-list-carousel-item-width: 74vw;
+    --product-list-grid: {% if section.settings.stack_products %}auto / repeat(var(--product-list-items-per-row), minmax(0, 1fr)){% else %}auto / auto-flow var(--product-list-carousel-item-width){% endif %};
+  }
+
+  {%- if section.settings.full_width -%}
+    #shopify-section-{{ section.id }} {
+      --section-outer-spacing-inline: 0;
+    }
+
+    #shopify-section-{{ section.id }} > div {
+      max-width: {{ settings.page_width }}px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+      padding-left: var(--container-gutter);
+      padding-right: var(--container-gutter);
+    }
+
+    @media screen and (max-width: {{ settings.page_width | plus: 1 }}px) {
+      #shopify-section-{{ section.id }} > div {
+        max-width: 100%;
+      }
+    }
+
+    /* Constrain the carousel width on larger screens */
+    @media screen and (min-width: {{ settings.page_width }}px) {
+      #shopify-section-{{ section.id }} .scroll-area.bleed {
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      #shopify-section-{{ section.id }} .product-list {
+        --product-list-carousel-item-width: calc(({{ settings.page_width }}px - var(--container-gutter) * 2) / {{ section.settings.products_per_row_desktop }} - (var(--product-list-column-gap) / {{ section.settings.products_per_row_desktop }} * {{ section.settings.products_per_row_desktop | minus: 1 }}));
+      }
+    }
+  {%- endif -%}
+
+  @media screen and (min-width: 700px) {
+    #shopify-section-{{ section.id }} .product-list {
+      --product-list-gap: var(--product-list-row-gap) var(--product-list-column-gap);
+      --product-list-items-per-row: 2;
+      --product-list-carousel-item-width: 36vw;
+    }
+  }
+
+  @media screen and (min-width: 1000px) {
+    #shopify-section-{{ section.id }} .product-list {
+      --product-list-items-per-row: {{ section.settings.products_per_row_desktop }};
+      --product-list-carousel-item-width: calc(var(--container-inner-width) / {{ section.settings.products_per_row_desktop }} - (var(--product-list-column-gap) / {{ section.settings.products_per_row_desktop }} * {{ section.settings.products_per_row_desktop | minus: 1 }}));
+    }
+  }
+
+  /* From price styling */
+  #shopify-section-{{ section.id }} .price-from {
+    font-size: 0.875em;
+    opacity: 0.8;
+    margin-right: 0.25rem;
+  }
+
+  /* Video header styling with adjustable negative margins */
+  #shopify-section-{{ section.id }} .video-header {
+    margin: 0;
+    padding: 0;
+    {%- if section.settings.video_margin_top != blank -%}
+      margin-top: {{ section.settings.video_margin_top }}px;
+    {%- endif -%}
+    {%- if section.settings.video_margin_bottom != blank -%}
+      margin-bottom: {{ section.settings.video_margin_bottom }}px;
+    {%- endif -%}
+    {%- if section.settings.video_margin_left != blank -%}
+      margin-left: {{ section.settings.video_margin_left }}px;
+    {%- endif -%}
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .video-header video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0;
+    padding: 0;
+    pointer-events: auto;
+  }
+</style>
+
+<div {% render 'section-properties' %}>
+  <div class="section-stack">
+    {%- assign link_url = section.settings.link_url | default: section.settings.collection.url -%}
+    
+    {%- if section.settings.header_video_webm != blank or section.settings.header_video_hevc != blank -%}
+      <div class="video-header">
+        <video 
+          autoplay 
+          loop 
+          muted 
+          playsinline
+          {% if section.settings.video_max_width != blank %}style="max-width: {{ section.settings.video_max_width }}px;"{% endif %}
+        >
+          {%- if section.settings.header_video_webm != blank -%}
+            <source src="{{ section.settings.header_video_webm }}" type="video/webm">
+          {%- endif -%}
+          {%- if section.settings.header_video_hevc != blank -%}
+            <source src="{{ section.settings.header_video_hevc }}" type="video/mp4">
+          {%- endif -%}
+          {%- if section.settings.title != blank -%}
+            {{ section.settings.title }}
+          {%- endif -%}
+        </video>
+      </div>
+    {%- else -%}
+      {%- render 'section-header', subheading: section.settings.subheading, heading: section.settings.title, heading_color: section.settings.heading_color, heading_gradient: section.settings.heading_gradient, content: section.settings.content, link_text: section.settings.link_text, link_url: link_url -%}
+    {%- endif -%}
+
+    <div class="{% if section.settings.show_progress_bar %}scrollable-with-controls{% else %}floating-controls-container{% endif %}">
+      {%- assign scroll_area_id = 'scroll-area-' | append: section.id -%}
+
+      <scroll-carousel selector="product-card" id="{{ scroll_area_id }}" class="scroll-area bleed {% if section.settings.products_count > section.settings.products_per_row_desktop %}is-scrollable{% endif %}">
+        <reveal-items selector=".product-list > *">
+          <product-list class="product-list">
+            {%- assign products = section.settings.products | default: section.settings.collection.products -%}
+
+            {%- for product in products limit: section.settings.products_count -%}
+              {%- render 'product-card', product: product, stacked: section.settings.stack_products, position: forloop.index, background: section.settings.product_card_background, text_color: section.settings.product_card_text_color, show_badges: true, show_from_price: section.settings.show_from_price -%}
+            {%- else -%}
+              {%- for i in (1..section.settings.products_count) -%}
+                {%- capture placeholder_image -%}product-{% cycle '1', '2', '3', '4', '5', '6' %}{%- endcapture -%}
+                {%- render 'product-card-placeholder', stacked: section.settings.stack_products, placeholder_image: placeholder_image, background: section.settings.product_card_background, text_color: section.settings.product_card_text_color, text_alignment: settings.product_info_alignment -%}
+              {%- endfor -%}
+            {%- endfor -%}
+          </product-list>
+        </reveal-items>
+      </scroll-carousel>
+
+      {%- if section.settings.stack_products == false -%}
+        {%- if section.settings.show_progress_bar -%}
+          {%- assign default_progress = section.settings.products_per_row_desktop | times: 1.0 | divided_by: section.settings.products_count -%}
+          {%- render 'scrollbar', observes: scroll_area_id, default_progress: default_progress, show_buttons: true -%}
+        {%- else -%}
+          <button is="prev-button" class="circle-button circle-button--lg circle-button--fill border group" aria-controls="{{ scroll_area_id }}" disabled>
+            <span class="sr-only">{{ 'general.accessibility.previous' | t }}</span>
+            <span class="animated-arrow animated-arrow--reverse"></span>
+          </button>
+
+          <button is="next-button" class="circle-button circle-button--lg circle-button--fill border group" aria-controls="{{ scroll_area_id }}">
+            <span class="sr-only">{{ 'general.accessibility.next' | t }}</span>
+            <span class="animated-arrow"></span>
+          </button>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "class": "shopify-section--featured-collection",
+  "tag": "section",
+  "disabled_on": {
+    "templates": ["password"],
+    "groups": ["header", "custom.overlay"]
+  },
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Products",
+      "info": "Replaces collection when selected."
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "info": "Removes spacing and enables edge-to-edge appearance on smaller screens. Content will be contained within the theme's max-width setting on larger screens.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_products",
+      "label": "Stack products",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_bar",
+      "label": "Show carousel progress bar",
+      "default": false,
+      "visible_if": "{{ section.settings.stack_products == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_from_price",
+      "label": "Show 'from' price for variants",
+      "info": "Shows 'from X.XX kr' when product has multiple price variants",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 2,
+      "max": 50,
+      "label": "Products to show",
+      "default": 6
+    },
+    {
+      "type": "select",
+      "id": "products_per_row_mobile",
+      "label": "Products per row (mobile)",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "products_per_row_desktop",
+      "min": 2,
+      "max": 5,
+      "label": "Products per row (desktop)",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Header Video",
+      "info": "Add video header (replaces text header when set). Upload to Settings > Files and paste the full CDN URL."
+    },
+    {
+      "type": "url",
+      "id": "header_video_webm",
+      "label": "WebM video URL",
+      "info": "Upload WebM to Files, copy the full URL (e.g., https://cdn.shopify.com/...)"
+    },
+    {
+      "type": "url",
+      "id": "header_video_hevc",
+      "label": "MP4 video URL (Safari fallback)",
+      "info": "Upload MP4 to Files, copy the full URL"
+    },
+    {
+      "type": "number",
+      "id": "video_max_width",
+      "label": "Video max width (px)",
+      "info": "Leave blank for full width"
+    },
+    {
+      "type": "header",
+      "content": "Video Position"
+    },
+    {
+      "type": "range",
+      "id": "video_margin_top",
+      "min": -200,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "label": "Video top spacing",
+      "info": "Use negative values to pull video up closer to section above",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "video_margin_bottom",
+      "min": -200,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "label": "Video bottom spacing",
+      "info": "Use negative values to pull products closer to video",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "video_margin_left",
+      "min": -500,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "label": "Video horizontal position",
+      "info": "Negative values move left, positive values move right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Text Header",
+      "info": "Shows when no video is set"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Featured collection"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link URL",
+      "info": "Default to collection URL."
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Link text",
+      "default": "View all"
+    },
+    {
+      "type": "header",
+      "content": "Colors",
+      "info": "Gradient replaces solid colors when set."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color"
+    },
+    {
+      "type": "color_background",
+      "id": "heading_gradient",
+      "label": "Heading gradient"
+    },
+    {
+      "type": "color",
+      "id": "product_card_background",
+      "label": "Product card background"
+    },
+    {
+      "type": "color",
+      "id": "product_card_text_color",
+      "label": "Product card text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "category": "Collections"
+    }
+  ]
+}
+{% endschema %}

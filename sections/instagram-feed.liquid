@@ -1,0 +1,31 @@
+{% comment %}
+  Lazy-loaded Elfsight Instagram Feed section
+  Appears as a section in the Theme Editor and loads Elfsight only when visible.
+{% endcomment %}
+
+<section id="section-instagram-feed" class="instagram-feed-section" style="min-height:400px;background:#fafafa;text-align:center;">
+  <p>Loading Instagram feed…</p>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const section = document.getElementById('section-instagram-feed');
+  if (!section) return;
+  const io = new IntersectionObserver((entries)=>{
+    if (entries[0].isIntersecting){
+      // Replace placeholder with real Elfsight app container
+      section.innerHTML = '<div class="elfsight-app-7fb07cee-f02f-4a41-bfc0-41b5a295856e" data-elfsight-app-lazy=""></div>';
+      // Load Elfsight script once
+      if (!window.__elfsightLoaded){
+        const s = document.createElement('script');
+        s.src = "https://elfsightcdn.com/platform.js";
+        s.async = true;
+        document.body.appendChild(s);
+        window.__elfsightLoaded = true;
+      }
+      io.disconnect();
+    }
+  }, { rootMargin: "150px 0px" });
+  io.observe(section);
+});
+</script>

@@ -1,0 +1,197 @@
+{%- liquid
+  assign featured_article = section.settings.article
+  assign hero_image = section.settings.image
+  if hero_image == blank and featured_article and featured_article.image
+    assign hero_image = featured_article.image
+  endif
+
+  assign hero_title = section.settings.title
+  if hero_title == blank and featured_article
+    assign hero_title = featured_article.title
+  endif
+
+  assign hero_link = section.settings.link
+  if hero_link == blank and featured_article
+    assign hero_link = featured_article.url
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-width: {{ section.settings.section_width }}%;
+  }
+
+  .featured-blog-hero {
+    position: relative;
+    height: 100vh;
+    background: #000;
+    overflow: hidden;
+    width: var(--section-width);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .featured-blog-hero__container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .featured-blog-hero__image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .featured-blog-hero__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, rgba(0,0,0,0.6), transparent 60%);
+  }
+
+  .featured-blog-hero__content {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    color: white;
+    z-index: 10;
+  }
+
+  .featured-blog-hero__subtitle {
+    font-size: 14px;
+    margin: 0 0 8px 0;
+    opacity: 0.8;
+  }
+
+  .featured-blog-hero__title {
+    font-size: 48px;
+    font-weight: bold;
+    margin: 0 0 20px 0;
+    line-height: 1.1;
+  }
+
+  .featured-blog-hero__button {
+    display: inline-block;
+    background: white;
+    color: black;
+    padding: 12px 24px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform 0.3s ease;
+  }
+
+  .featured-blog-hero__button:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    .featured-blog-hero {
+      height: 70vh;
+    }
+    
+    .featured-blog-hero__content {
+      bottom: 20px;
+      left: 20px;
+    }
+    
+    .featured-blog-hero__title {
+      font-size: 32px;
+    }
+  }
+</style>
+
+<section class="featured-blog-hero">
+  <div class="featured-blog-hero__container">
+    {%- if hero_image -%}
+      <img 
+        src="{{ hero_image | image_url: width: 1920 }}"
+        alt="{{ hero_image.alt | default: hero_title }}"
+        class="featured-blog-hero__image"
+        width="{{ hero_image.width }}"
+        height="{{ hero_image.height }}"
+      >
+    {%- endif -%}
+    
+    <div class="featured-blog-hero__overlay"></div>
+    
+    <div class="featured-blog-hero__content">
+      {%- if section.settings.subtitle -%}
+        <p class="featured-blog-hero__subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+      
+      {%- if hero_title -%}
+        <h1 class="featured-blog-hero__title">{{ hero_title }}</h1>
+      {%- endif -%}
+      
+      {%- if hero_link and section.settings.button_text -%}
+        <a href="{{ hero_link }}" class="featured-blog-hero__button">
+          {{ section.settings.button_text }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured Blog Hero",
+  "settings": [
+    {
+      "type": "article",
+      "id": "article",
+      "label": "Featured Article"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Hero Image (overrides article image)"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title (overrides article title)"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Featured Story"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Read More"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Custom Link (overrides article link)"
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "label": "Section width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100,
+      "info": "Control the width of the entire hero section"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Blog Hero"
+    }
+  ]
+}
+{% endschema %}

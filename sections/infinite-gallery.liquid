@@ -1,0 +1,748 @@
+<style>
+/* Full-width background wrapper */
+.infinite-gallery-wrapper {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  background-color: {{ section.settings.background_color | default: '#ffffff' }};
+  color: {{ section.settings.text_color | default: '#000000' }};
+}
+
+.infinite-gallery {
+  width: 100%;
+  padding: 60px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background-color: transparent;
+  color: inherit;
+}
+
+.infinite-gallery__header { text-align: center; margin-bottom: 40px; }
+.infinite-gallery__title { font-weight: 700; margin-bottom: 16px; color: inherit; line-height: 1.2; }
+.infinite-gallery__subtitle { color: inherit; opacity: 0.8; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+/* Text size variations */
+.infinite-gallery__title.text-small { font-size: 1.8rem; }
+.infinite-gallery__title.text-medium { font-size: 2.5rem; }
+.infinite-gallery__title.text-large { font-size: 3.2rem; }
+.infinite-gallery__title.text-extra-large { font-size: 4rem; }
+.infinite-gallery__subtitle.text-small { font-size: 0.9rem; }
+.infinite-gallery__subtitle.text-medium { font-size: 1.1rem; }
+.infinite-gallery__subtitle.text-large { font-size: 1.3rem; }
+.infinite-gallery__subtitle.text-extra-large { font-size: 1.5rem; }
+
+/* Grid Layouts */
+.infinite-gallery__grid.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.infinite-gallery__grid.layout-large {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.infinite-gallery__grid.layout-large-portrait {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+/* Masonry (simulated with row spans) */
+.infinite-gallery__grid.layout-masonry {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 20px;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.infinite-gallery__grid.layout-masonry-large {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 25px;
+  gap: 15px;
+  margin-bottom: 40px;
+}
+.infinite-gallery__grid.layout-masonry-xl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 30px;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+/* List and Justified */
+.infinite-gallery__grid.layout-list { display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px; }
+.infinite-gallery__grid.layout-justified,
+.infinite-gallery__grid.layout-justified-large,
+.infinite-gallery__grid.layout-justified-xl {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; justify-content: space-between;
+}
+
+.infinite-gallery__item {
+  position: relative;
+  background: #f8f8f8;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  opacity: 0;
+  transform: translateY(20px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Default aspect-ratios on desktop/tablet - UPDATED to be shorter and wider */
+.layout-grid .infinite-gallery__item { aspect-ratio: 16/9; }
+.layout-large .infinite-gallery__item { border-radius: 0; aspect-ratio: 16/9; box-shadow: none; }
+.layout-large .infinite-gallery__item:hover { transform: none; box-shadow: none; }
+.layout-large-portrait .infinite-gallery__item { border-radius: 0; aspect-ratio: 4/5; box-shadow: none; }
+.layout-large-portrait .infinite-gallery__item:hover { transform: none; box-shadow: none; }
+
+.layout-masonry .infinite-gallery__item { grid-row-end: span var(--row-span, 15); }
+.layout-masonry-large .infinite-gallery__item { grid-row-end: span var(--row-span, 18); }
+.layout-masonry-xl .infinite-gallery__item { grid-row-end: span var(--row-span, 22); }
+
+/* List */
+.layout-list .infinite-gallery__item { display: flex; align-items: center; aspect-ratio: unset; min-height: 200px; }
+.layout-list .infinite-gallery__item .infinite-gallery__image { width: 300px; height: 200px; flex-shrink: 0; margin-right: 20px; }
+.layout-list .infinite-gallery__item .infinite-gallery__overlay { position: static; background: transparent; color: inherit; padding: 20px; transform: none; flex: 1; }
+
+/* Justified */
+.layout-justified .infinite-gallery__item { flex: 1 1 auto; min-width: 200px; max-width: 400px; height: 250px; }
+.layout-justified-large .infinite-gallery__item { flex: 1 1 auto; min-width: 300px; max-width: 500px; height: 350px; }
+.layout-justified-xl .infinite-gallery__item { flex: 1 1 auto; min-width: 400px; max-width: 600px; height: 450px; }
+
+.infinite-gallery__item.loaded { opacity: 1; transform: translateY(0); }
+.infinite-gallery__item:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15); }
+
+/* No hover effects for list and large layouts */
+.layout-list .infinite-gallery__item:hover,
+.layout-large .infinite-gallery__item:hover,
+.layout-large-portrait .infinite-gallery__item:hover { transform: none; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+.infinite-gallery__item.loading {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading-shimmer 1.5s infinite;
+  min-height: 250px;
+}
+
+.infinite-gallery__image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.3s ease;
+  object-fit: cover;
+}
+
+.infinite-gallery__item:hover .infinite-gallery__image { transform: scale(1.05); }
+
+/* Avoid overlay blocking clicks */
+.infinite-gallery__overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: #fff; padding: 20px; transform: translateY(100%); transition: transform 0.3s ease; pointer-events: none; }
+.infinite-gallery__item:hover .infinite-gallery__overlay { transform: translateY(0); }
+.infinite-gallery__overlay-title { font-weight: 600; margin-bottom: 4px; }
+.infinite-gallery__overlay-description { opacity: 0.9; line-height: 1.4; }
+.infinite-gallery__overlay-title.text-small { font-size: 0.9rem; }
+.infinite-gallery__overlay-title.text-medium { font-size: 1.1rem; }
+.infinite-gallery__overlay-title.text-large { font-size: 1.3rem; }
+.infinite-gallery__overlay-title.text-extra-large { font-size: 1.5rem; }
+.infinite-gallery__overlay-description.text-small { font-size: 0.8rem; }
+.infinite-gallery__overlay-description.text-medium { font-size: 0.9rem; }
+.infinite-gallery__overlay-description.text-large { font-size: 1rem; }
+.infinite-gallery__overlay-description.text-extra-large { font-size: 1.1rem; }
+
+.infinite-gallery__loading { text-align: center; padding: 40px 0; opacity: 0; transition: opacity 0.3s ease; }
+.infinite-gallery__loading.visible { opacity: 1; }
+.infinite-gallery__spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid currentColor; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+.infinite-gallery__loading-text { color: inherit; opacity: 0.8; font-size: 1rem; }
+
+.infinite-gallery__end { text-align: center; padding: 40px 0; color: inherit; opacity: 0.6; font-style: italic; opacity: 0; transition: opacity 0.3s ease; }
+.infinite-gallery__end.visible { opacity: 0.6; }
+
+.infinite-gallery__error { text-align: center; padding: 40px 0; opacity: 0; transition: opacity 0.3s ease; }
+.infinite-gallery__error.visible { opacity: 1; }
+.infinite-gallery__error-text { color: #e74c3c; font-size: 1rem; margin-bottom: 16px; }
+.infinite-gallery__retry-btn { background: currentColor; color: rgb(var(--color-background)); border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.3s ease; }
+.infinite-gallery__retry-btn:hover { opacity: 0.8; }
+
+@keyframes loading-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Responsive design */
+@media (max-width: 1200px) {
+  .layout-masonry { grid-template-columns: repeat(3, 1fr); }
+  .layout-masonry-large { grid-template-columns: repeat(2, 1fr); }
+  .layout-masonry-xl { grid-template-columns: repeat(2, 1fr); }
+  .layout-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .layout-large { grid-template-columns: repeat(3, 1fr); }
+  .layout-large-portrait { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .layout-masonry { grid-template-columns: repeat(2, 1fr); }
+  .layout-masonry-large { grid-template-columns: repeat(2, 1fr); }
+  .layout-masonry-xl { grid-template-columns: 1fr !important; }
+  .layout-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .layout-large { grid-template-columns: repeat(2, 1fr); }
+  .layout-large-portrait { grid-template-columns: repeat(2, 1fr); }
+
+  .layout-list .infinite-gallery__item { flex-direction: column; text-align: center; }
+  .layout-list .infinite-gallery__item .infinite-gallery__image { width: 100%; margin-right: 0; margin-bottom: 15px; }
+}
+
+@media (max-width: 768px) {
+  .infinite-gallery { padding: 40px 16px; }
+
+  .layout-masonry,
+  .layout-masonry-large,
+  .layout-masonry-xl {
+    grid-auto-rows: auto !important;
+    grid-auto-flow: row !important;
+    gap: 12px;
+  }
+  .layout-masonry { grid-template-columns: repeat(2, 1fr) !important; }
+  .layout-masonry-large { grid-template-columns: repeat(2, 1fr) !important; }
+  .layout-masonry-xl { grid-template-columns: 1fr !important; }
+
+  .layout-masonry .infinite-gallery__item,
+  .layout-masonry-large .infinite-gallery__item,
+  .layout-masonry-xl .infinite-gallery__item {
+    grid-row-end: auto !important;
+    aspect-ratio: 3/2 !important;
+  }
+
+  .layout-grid .infinite-gallery__item,
+  .layout-large .infinite-gallery__item,
+  .layout-large-portrait .infinite-gallery__item {
+    aspect-ratio: 3/2 !important;
+  }
+
+  .layout-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .layout-large { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .layout-large-portrait { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+  .layout-justified,
+  .layout-justified-large,
+  .layout-justified-xl { gap: 8px; justify-content: center; }
+
+  .layout-justified .infinite-gallery__item { min-width: 140px; max-width: 160px; height: 140px; flex: 0 0 auto; }
+  .layout-justified-large .infinite-gallery__item { min-width: 150px; max-width: 170px; height: 150px; flex: 0 0 auto; }
+  .layout-justified-xl .infinite-gallery__item { min-width: 160px; max-width: 180px; height: 160px; flex: 0 0 auto; }
+
+  .infinite-gallery__overlay { transform: translateY(0); background: rgba(0,0,0,0.6); }
+  .infinite-gallery__item:hover,
+  .infinite-gallery__item:hover .infinite-gallery__image { transform: none; }
+}
+
+@media (max-width: 480px) {
+  .layout-masonry,
+  .layout-masonry-large,
+  .layout-masonry-xl {
+    grid-template-columns: 1fr !important;
+    gap: 10px;
+  }
+
+  .layout-grid,
+  .layout-large,
+  .layout-large-portrait { grid-template-columns: 1fr !important; gap: 10px; }
+
+  .layout-large-portrait .infinite-gallery__item { aspect-ratio: 16/10 !important; }
+}
+
+/* Lightbox styles + navigation */
+.infinite-gallery__lightbox {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9); z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; visibility: hidden; transition: all 0.3s ease; user-select: none;
+}
+.infinite-gallery__lightbox.active { opacity: 1; visibility: visible; }
+.infinite-gallery__lightbox-content { max-width: 90%; max-height: 90%; position: relative; display: flex; align-items: center; justify-content: center; }
+.infinite-gallery__lightbox-image { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; transition: opacity 0.2s ease; }
+.infinite-gallery__lightbox-close {
+  position: absolute; top: -40px; right: 0; background: none; border: none; color: white;
+  font-size: 2rem; cursor: pointer; padding: 8px; transition: opacity 0.3s ease; z-index: 10001;
+}
+.infinite-gallery__lightbox-close:hover { opacity: 0.7; }
+
+.infinite-gallery__lightbox-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  background: rgba(255,255,255,0.18); border: none; color: white; font-size: 2rem;
+  cursor: pointer; padding: 14px 10px; border-radius: 6px; transition: all 0.2s ease; z-index: 10001; backdrop-filter: blur(8px);
+}
+.infinite-gallery__lightbox-nav:hover { background: rgba(255,255,255,0.28); transform: translateY(-50%) scale(1.06); }
+.infinite-gallery__lightbox-prev { left: 16px; }
+.infinite-gallery__lightbox-next { right: 16px; }
+.infinite-gallery__lightbox-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.infinite-gallery__lightbox-counter {
+  position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+  color: white; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; backdrop-filter: blur(8px);
+}
+.infinite-gallery__lightbox-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: #fff; font-size: 1rem; display: none; }
+
+@media (max-width: 768px) {
+  .infinite-gallery__lightbox-close {
+    top: 10px; right: 10px; background: rgba(0,0,0,0.5); border-radius: 50%;
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+  }
+  .infinite-gallery__lightbox-nav { display: none; }
+  .infinite-gallery__lightbox-counter { bottom: 10px; font-size: 0.8rem; padding: 6px 12px; }
+  .infinite-gallery__lightbox-content { max-width: 95%; max-height: 85%; }
+}
+</style>
+
+<div class="infinite-gallery-wrapper">
+  <section class="infinite-gallery" data-infinite-gallery>
+    {% comment %} Pull title and description from metaobject fields {% endcomment %}
+    {% if page.metaobject %}
+      {% assign gallery_title = page.metaobject.title.value | default: section.settings.title %}
+      {% assign gallery_subtitle = page.metaobject.description.value | default: section.settings.subtitle %}
+      {% assign metaobject_photos = page.metaobject.photos.value %}
+    {% else %}
+      {% assign gallery_title = section.settings.title %}
+      {% assign gallery_subtitle = section.settings.subtitle %}
+      {% assign metaobject_photos = nil %}
+    {% endif %}
+
+    {% if gallery_title != blank or gallery_subtitle != blank %}
+      <div class="infinite-gallery__header">
+        {% if gallery_title != blank %}
+          <h2 class="infinite-gallery__title text-{{ section.settings.title_size }}">{{ gallery_title }}</h2>
+        {% endif %}
+        {% if gallery_subtitle != blank %}
+          <p class="infinite-gallery__subtitle text-{{ section.settings.subtitle_size }}">{{ gallery_subtitle }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="infinite-gallery__grid layout-{{ section.settings.layout }}" data-gallery-grid></div>
+
+    <div class="infinite-gallery__loading" data-gallery-loading>
+      <div class="infinite-gallery__spinner"></div>
+      <p class="infinite-gallery__loading-text">Loading more images...</p>
+    </div>
+
+    <div class="infinite-gallery__end" data-gallery-end>
+      <p>You've reached the end of the gallery!</p>
+    </div>
+
+    <div class="infinite-gallery__error" data-gallery-error>
+      <p class="infinite-gallery__error-text">Failed to load images</p>
+      <button class="infinite-gallery__retry-btn" data-gallery-retry>Try Again</button>
+    </div>
+
+    <!-- Lightbox with navigation -->
+    <div class="infinite-gallery__lightbox" data-gallery-lightbox>
+      <div class="infinite-gallery__lightbox-content">
+        <button class="infinite-gallery__lightbox-close" data-lightbox-close aria-label="Close">&times;</button>
+        <button class="infinite-gallery__lightbox-nav infinite-gallery__lightbox-prev" data-lightbox-prev aria-label="Previous">‹</button>
+        <button class="infinite-gallery__lightbox-nav infinite-gallery__lightbox-next" data-lightbox-next aria-label="Next">›</button>
+        <img class="infinite-gallery__lightbox-image" data-lightbox-image alt="" width="1200" height="900">
+        <div class="infinite-gallery__lightbox-counter" data-lightbox-counter>1 / 1</div>
+        <div class="infinite-gallery__lightbox-loading" data-lightbox-loading>Loading…</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const galleries = document.querySelectorAll('[data-infinite-gallery]');
+
+  galleries.forEach(gallery => {
+    const grid = gallery.querySelector('[data-gallery-grid]');
+    const loadingIndicator = gallery.querySelector('[data-gallery-loading]');
+    const endIndicator = gallery.querySelector('[data-gallery-end]');
+    const errorIndicator = gallery.querySelector('[data-gallery-error]');
+    const retryBtn = gallery.querySelector('[data-gallery-retry]');
+    const lightbox = gallery.querySelector('[data-gallery-lightbox]');
+    const lightboxImage = gallery.querySelector('[data-lightbox-image]');
+    const lightboxClose = gallery.querySelector('[data-lightbox-close]');
+    const lightboxPrev = gallery.querySelector('[data-lightbox-prev]');
+    const lightboxNext = gallery.querySelector('[data-lightbox-next]');
+    const lightboxCounter = gallery.querySelector('[data-lightbox-counter]');
+    const lightboxLoading = gallery.querySelector('[data-lightbox-loading]');
+
+    const config = {
+      initialBatch: {{ section.settings.initial_batch | default: 20 }},
+      loadBatch: {{ section.settings.load_batch | default: 10 }},
+      enableLightbox: {{ section.settings.enable_lightbox | default: true }},
+      layout: '{{ section.settings.layout | default: "grid" }}',
+      overlayTextSize: '{{ section.settings.overlay_text_size | default: "medium" }}',
+      lazyLoadOffset: 500
+    };
+
+    let currentIndex = 0;
+    let isLoading = false;
+    let hasMoreImages = true;
+    let intersectionObserver = null;
+
+    // Lightbox state
+    let currentLightboxIndex = 0;
+    const allImages = [];
+
+    // Touch swipe state
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    // Image data - prioritize metaobject photos, fallback to section blocks
+    const imageData = [
+      {% if metaobject_photos %}
+        {% for photo in metaobject_photos %}
+          {
+            src: "{{ photo | image_url: width: 1600 }}",
+            alt: "{{ photo.alt | default: 'Gallery image' | escape }}",
+            title: "",
+            description: "",
+            width: 1600,
+            height: 1200
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      {% else %}
+        {% for block in section.blocks %}
+          {
+            src: "{{ block.settings.image | image_url: width: 1600 }}",
+            alt: "{{ block.settings.alt_text | default: 'Gallery image' | escape }}",
+            title: "{{ block.settings.title | escape }}",
+            description: "{{ block.settings.description | escape }}",
+            width: 1600,
+            height: 1200
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      {% endif %}
+    ];
+
+    function createImageElement(imageInfo, lbIndex) {
+      const item = document.createElement('div');
+      item.className = 'infinite-gallery__item loading';
+      item.dataset.lbIndex = lbIndex;
+
+      // Random row-span only for masonry on desktop/tablet
+      if (config.layout.includes('masonry')) {
+        let rowSpan;
+        if (config.layout === 'masonry-xl') {
+          rowSpan = Math.floor(Math.random() * 15) + 20; // 20-35
+        } else if (config.layout === 'masonry-large') {
+          rowSpan = Math.floor(Math.random() * 12) + 16; // 16-28
+        } else {
+          rowSpan = Math.floor(Math.random() * 10) + 12; // 12-22
+        }
+        item.style.setProperty('--row-span', rowSpan);
+      }
+
+      const img = document.createElement('img');
+      img.className = 'infinite-gallery__image';
+      img.src = imageInfo.src;
+      img.alt = imageInfo.alt || '';
+      img.width = imageInfo.width || 1200;
+      img.height = imageInfo.height || 900;
+      img.loading = 'lazy';
+
+      img.onload = () => {
+        item.classList.remove('loading');
+        item.classList.add('loaded');
+
+        if ((imageInfo.title || imageInfo.description) &&
+            config.layout !== 'large' &&
+            config.layout !== 'large-portrait') {
+          const overlay = document.createElement('div');
+          overlay.className = 'infinite-gallery__overlay';
+
+          if (imageInfo.title) {
+            const title = document.createElement('div');
+            title.className = `infinite-gallery__overlay-title text-${config.overlayTextSize}`;
+            title.textContent = imageInfo.title;
+            overlay.appendChild(title);
+          }
+          if (imageInfo.description) {
+            const desc = document.createElement('div');
+            desc.className = `infinite-gallery__overlay-description text-${config.overlayTextSize}`;
+            desc.textContent = imageInfo.description;
+            overlay.appendChild(desc);
+          }
+          item.appendChild(overlay);
+        }
+      };
+
+      img.onerror = () => {
+        item.classList.remove('loading');
+        item.innerHTML = '<div style="padding:40px;text-align:center;color:#999;">Failed to load image</div>';
+      };
+
+      item.appendChild(img);
+
+      if (config.enableLightbox) {
+        const open = () => openLightbox(parseInt(item.dataset.lbIndex, 10));
+        item.addEventListener('click', open);
+        img.addEventListener('click', (e) => { e.stopPropagation(); open(); });
+      }
+
+      return item;
+    }
+
+    function loadImageBatch(batchSize) {
+      if (isLoading || !hasMoreImages) return;
+
+      isLoading = true;
+      loadingIndicator.classList.add('visible');
+      errorIndicator.classList.remove('visible');
+
+      setTimeout(() => {
+        const endIndex = Math.min(currentIndex + batchSize, imageData.length);
+        const batch = imageData.slice(currentIndex, endIndex);
+
+        if (batch.length === 0) {
+          hasMoreImages = false;
+          loadingIndicator.classList.remove('visible');
+          endIndicator.classList.add('visible');
+          isLoading = false;
+          return;
+        }
+
+        batch.forEach((imageInfo) => {
+          const lbIndex = allImages.length;
+          allImages.push(imageInfo);
+          const el = createImageElement(imageInfo, lbIndex);
+          grid.appendChild(el);
+        });
+
+        currentIndex = endIndex;
+
+        if (currentIndex >= imageData.length) {
+          hasMoreImages = false;
+          endIndicator.classList.add('visible');
+        }
+
+        loadingIndicator.classList.remove('visible');
+        isLoading = false;
+        setupIntersectionObserver();
+      }, 400 + Math.random() * 600);
+    }
+
+    function setupIntersectionObserver() {
+      if (intersectionObserver) intersectionObserver.disconnect();
+
+      const items = grid.querySelectorAll('.infinite-gallery__item');
+      const lastItems = Array.from(items).slice(-3);
+
+      intersectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && hasMoreImages && !isLoading) {
+            loadImageBatch(config.loadBatch);
+          }
+        });
+      }, { rootMargin: config.lazyLoadOffset + 'px' });
+
+      lastItems.forEach(item => intersectionObserver.observe(item));
+    }
+
+    function openLightbox(index) {
+      if (!allImages[index]) return;
+      currentLightboxIndex = index;
+      updateLightboxImage();
+      lightbox.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      updateNavState();
+      updateCounter();
+    }
+
+    function updateLightboxImage() {
+      const info = allImages[currentLightboxIndex];
+      if (!info) return;
+
+      if (lightboxLoading) lightboxLoading.style.display = 'block';
+      lightboxImage.style.opacity = '0';
+
+      const preload = new Image();
+      preload.onload = () => {
+        lightboxImage.src = info.src;
+        lightboxImage.alt = info.alt || '';
+        if (lightboxLoading) lightboxLoading.style.display = 'none';
+        lightboxImage.style.opacity = '1';
+      };
+      preload.src = info.src;
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function navigateLightbox(dir) {
+      const next = currentLightboxIndex + dir;
+      if (next < 0 || next >= allImages.length) return;
+      currentLightboxIndex = next;
+      updateLightboxImage();
+      updateNavState();
+      updateCounter();
+    }
+
+    function updateNavState() {
+      if (lightboxPrev) lightboxPrev.disabled = (currentLightboxIndex === 0);
+      if (lightboxNext) lightboxNext.disabled = (currentLightboxIndex === allImages.length - 1);
+    }
+
+    function updateCounter() {
+      if (lightboxCounter) {
+        lightboxCounter.textContent = (currentLightboxIndex + 1) + ' / ' + allImages.length;
+      }
+    }
+
+    if (lightbox) {
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      lightbox.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      lightbox.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const delta = touchStartX - touchEndX;
+        if (Math.abs(delta) > 50) navigateLightbox(delta > 0 ? 1 : -1);
+      }, { passive: true });
+    }
+
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxPrev) lightboxPrev.addEventListener('click', () => navigateLightbox(-1));
+    if (lightboxNext) lightboxNext.addEventListener('click', () => navigateLightbox(1));
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') navigateLightbox(-1);
+      if (e.key === 'ArrowRight') navigateLightbox(1);
+    });
+
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        errorIndicator.classList.remove('visible');
+        loadImageBatch(config.loadBatch);
+      });
+    }
+
+    let scrollTimeout;
+    window.addEventListener('scroll', () => {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        const scrollPosition = window.innerHeight + window.scrollY;
+        const documentHeight = document.documentElement.offsetHeight;
+        if (scrollPosition >= documentHeight - config.lazyLoadOffset && hasMoreImages && !isLoading) {
+          loadImageBatch(config.loadBatch);
+        }
+      }, 100);
+    }, { passive: true });
+
+    loadImageBatch(config.initialBatch);
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Infinite Scroll Gallery",
+  "settings": [
+    { "type": "header", "content": "Gallery Content" },
+    { "type": "text", "id": "title", "label": "Gallery Title", "default": "Image Gallery", "info": "Will be overridden by album.title if on metaobject page" },
+    {
+      "type": "select", "id": "title_size", "label": "Title Size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "extra-large", "label": "Extra Large" }
+      ],
+      "default": "medium"
+    },
+    { "type": "textarea", "id": "subtitle", "label": "Gallery Subtitle", "default": "Discover our amazing collection of images", "info": "Will be overridden by album.description if on metaobject page" },
+    {
+      "type": "select", "id": "subtitle_size", "label": "Subtitle Size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "extra-large", "label": "Extra Large" }
+      ],
+      "default": "medium"
+    },
+    { "type": "header", "content": "Colors" },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff",
+      "info": "Pick any hex color for the gallery background"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000",
+      "info": "Pick any hex color for the text"
+    },
+    { "type": "header", "content": "Layout Settings" },
+    {
+      "type": "select", "id": "layout", "label": "Gallery Layout",
+      "options": [
+        { "value": "grid", "label": "Grid (Uniform squares)" },
+        { "value": "masonry", "label": "Masonry (4 columns)" },
+        { "value": "masonry-large", "label": "Masonry Large (3 columns)" },
+        { "value": "masonry-xl", "label": "Masonry Extra Large (2 columns)" },
+        { "value": "large", "label": "Large (3 per row, minimal)" },
+        { "value": "large-portrait", "label": "Large Portrait (2 per row, tall)" },
+        { "value": "list", "label": "List (Horizontal cards)" },
+        { "value": "justified", "label": "Justified (Flexible rows)" },
+        { "value": "justified-large", "label": "Justified Large (Bigger images)" },
+        { "value": "justified-xl", "label": "Justified Extra Large (Largest images)" }
+      ],
+      "default": "grid",
+      "info": "Choose how images are arranged in the gallery"
+    },
+    {
+      "type": "select", "id": "overlay_text_size", "label": "Image Overlay Text Size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "extra-large", "label": "Extra Large" }
+      ],
+      "default": "medium",
+      "info": "Size of title and description text that appears on image hover"
+    },
+    { "type": "header", "content": "Loading Settings" },
+    {
+      "type": "range", "id": "initial_batch", "label": "Initial Images to Load",
+      "min": 10, "max": 50, "step": 5, "default": 20,
+      "info": "Number of images to load when the page first loads"
+    },
+    {
+      "type": "range", "id": "load_batch", "label": "Images per Batch",
+      "min": 5, "max": 20, "step": 5, "default": 10,
+      "info": "Number of images to load each time user scrolls to bottom"
+    },
+    { "type": "header", "content": "Features" },
+    {
+      "type": "checkbox", "id": "enable_lightbox", "label": "Enable Lightbox", "default": true,
+      "info": "Allow clicking images to view in full-screen lightbox"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image", "name": "Gallery Image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Image Title", "info": "Optional title shown on hover" },
+        { "type": "textarea", "id": "description", "label": "Image Description", "info": "Optional description shown on hover" },
+        { "type": "text", "id": "alt_text", "label": "Alt Text", "info": "Describe the image for accessibility" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Infinite Scroll Gallery",
+      "settings": { "layout": "grid", "title_size": "medium", "subtitle_size": "medium", "overlay_text_size": "medium", "background_color": "#ffffff", "text_color": "#000000" },
+      "blocks": [ { "type": "image" }, { "type": "image" }, { "type": "image" }, { "type": "image" }, { "type": "image" }, { "type": "image" } ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,870 @@
+{%- render 'section-spacing-collapsing' -%}
+
+{%- assign text_position = section.settings.text_position -%}
+
+{%- comment -%}
+------------------------------------------------------------------------------------------------------------------------
+CSS
+------------------------------------------------------------------------------------------------------------------------
+{%- endcomment -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-stack-intro: {% if text_position == 'center' %}50%{% else %}33.3333%{% endif %};
+    --section-stack-main: {% if text_position == 'center' and section.settings.expand_image %}100%{% else %}66.6667%{% endif %};
+
+    --before-after-initial-drag-position: {{ section.settings.drag_initial_position }}%;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__before-image,
+  #shopify-section-{{ section.id }} .before-after__after-image {
+    cursor: pointer;
+    {% if section.settings.hover_opacity_effect %}
+    transition: opacity 0.2s ease;
+    {% endif %}
+  }
+
+  {% if section.settings.hover_opacity_effect %}
+  #shopify-section-{{ section.id }} .before-after__before-image:hover,
+  #shopify-section-{{ section.id }} .before-after__after-image:hover {
+    opacity: 0.95;
+  }
+  {% endif %}
+
+  #shopify-section-{{ section.id }} .before-after__cursor-wrapper {
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__cursor {
+    pointer-events: all;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__clickable-area {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 1;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__media-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__link-indicator {
+    position: absolute;
+    bottom: 12px;
+    padding: 6px 12px;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    font-size: 12px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__link-indicator--before {
+    left: 12px;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__link-indicator--after {
+    right: 12px;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__before-image:hover .before-after__link-indicator--before,
+  #shopify-section-{{ section.id }} .before-after__after-image:hover .before-after__link-indicator--after {
+    opacity: 1;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__play-pause {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    transition: background 0.2s ease;
+    pointer-events: all;
+  }
+
+  #shopify-section-{{ section.id }} .before-after__play-pause:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  #shopify-section-{{ section.id }} .before-after__play-pause svg {
+    width: 16px;
+    height: 16px;
+    fill: white;
+  }
+</style>
+
+{%- comment -%}
+------------------------------------------------------------------------------------------------------------------------
+LIQUID
+------------------------------------------------------------------------------------------------------------------------
+{%- endcomment -%}
+
+<div {% render 'section-properties' %}>
+  <div class="section-stack {% if text_position != 'center' %}section-stack--horizontal{% else %}section-stack--center{% endif %} {% if text_position == 'end' %}section-stack--reverse{% endif %}">
+    {%- capture content -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.title != blank -%}
+        <h2 class="h2">{{ section.settings.title | escape }}</h2>
+      {%- endif -%}
+
+      {{- section.settings.content -}}
+    {%- endcapture -%}
+
+    {%- if content != blank -%}
+      <div class="section-stack__intro">
+        <div class="prose {% if text_position == 'center' %}text-center{% endif %}">
+          {{ content }}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="section-stack__main">
+      <div {% render 'surface', class: 'before-after shadow', text_color: section.settings.before_text_color %} data-before-after-section>
+        <div {% render 'surface', class: 'before-after__before-image', text_color: section.settings.before_text_color %} data-before-side>
+          <div class="before-after__media-wrapper">
+            {%- capture sizes -%}(max-width: 999px) 100vw, {% if text_position == 'center' and section.settings.expand_image %}min({{ settings.page_width }}px, 100vw){% else %}1000px{% endif %}{%- endcapture -%}
+
+            {%- if section.settings.before_video != blank -%}
+              {%- comment -%} Video for before side {%- endcomment -%}
+              {{
+                section.settings.before_video
+                | video_tag:
+                  image_size: '1100x',
+                  autoplay: section.settings.before_video_autoplay,
+                  loop: section.settings.before_video_loop,
+                  muted: section.settings.before_video_muted,
+                  controls: false,
+                  class: 'before-after__video rounded',
+                  data-video-before: ''
+              }}
+              
+              {%- if section.settings.before_video_controls -%}
+                <button class="before-after__play-pause" data-play-pause-before aria-label="Play/Pause video">
+                  <svg class="play-icon" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                  <svg class="pause-icon" style="display: none;" viewBox="0 0 24 24">
+                    <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                  </svg>
+                </button>
+              {%- endif -%}
+            {%- elsif section.settings.before_image != blank -%}
+              {%- comment -%} Image for before side {%- endcomment -%}
+              <picture>
+                {%- if section.settings.before_image_mobile -%}
+                  <source
+                      media="(max-width: 699px)"
+                      srcset="{{ section.settings.before_image_mobile | image_url: width: 400 }} 400w, {{ section.settings.before_image_mobile | image_url: width: 600 }} 600w, {{ section.settings.before_image_mobile | image_url: width: 800 }} 800w, {{ section.settings.before_image_mobile | image_url: width: 1000 }} 1000w"
+                      width="{{ section.settings.before_image_mobile.width }}"
+                      height="{{ section.settings.before_image_mobile.height }}"
+                  >
+                {%- endif -%}
+
+                {{- section.settings.before_image | image_url: width: section.settings.before_image.width | image_tag: sizes: sizes, widths: '300,400,500,600,800,1000,1200,1400,1600,1800,2000', draggable: false, class: 'rounded w-full' -}}
+              </picture>
+            {%- else -%}
+              {{- 'lifestyle-1' | placeholder_svg_tag: 'placeholder rounded' | replace: '<svg', '<svg preserveAspectRatio="xMinYMin slice"' -}}
+            {%- endif -%}
+          </div>
+
+          {%- if section.settings.before_text != blank -%}
+            <p class="before-after__label before-after__label--left before-after__label--{{ section.settings.before_after_text_position }} h5">
+              {{- section.settings.before_text | escape -}}
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.before_link != blank -%}
+            <span class="before-after__link-indicator before-after__link-indicator--before">
+              {%- if section.settings.before_link_text != blank -%}
+                {{ section.settings.before_link_text | escape }}
+              {%- else -%}
+                Click to explore
+              {%- endif -%}
+            </span>
+          {%- endif -%}
+        </div>
+
+        <div {% render 'surface', class: 'before-after__after-image', text_color: section.settings.after_text_color %} data-after-side>
+          <div class="before-after__media-wrapper">
+            {%- if section.settings.after_video != blank -%}
+              {%- comment -%} Video for after side {%- endcomment -%}
+              {{
+                section.settings.after_video
+                | video_tag:
+                  image_size: '1100x',
+                  autoplay: section.settings.after_video_autoplay,
+                  loop: section.settings.after_video_loop,
+                  muted: section.settings.after_video_muted,
+                  controls: false,
+                  class: 'before-after__video rounded',
+                  data-video-after: ''
+              }}
+              
+              {%- if section.settings.after_video_controls -%}
+                <button class="before-after__play-pause" data-play-pause-after aria-label="Play/Pause video">
+                  <svg class="play-icon" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                  <svg class="pause-icon" style="display: none;" viewBox="0 0 24 24">
+                    <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                  </svg>
+                </button>
+              {%- endif -%}
+            {%- elsif section.settings.after_image != blank -%}
+              {%- comment -%} Image for after side {%- endcomment -%}
+              <picture>
+                {%- if section.settings.after_image_mobile != blank -%}
+                  <source
+                      media="(max-width: 699px)"
+                      srcset="{{ section.settings.after_image_mobile | image_url: width: 400 }} 400w, {{ section.settings.after_image_mobile | image_url: width: 600 }} 600w, {{ section.settings.after_image_mobile | image_url: width: 800 }} 800w, {{ section.settings.after_image_mobile | image_url: width: 1000 }} 1000w"
+                      width="{{ section.settings.after_image_mobile.width }}"
+                      height="{{ section.settings.after_image_mobile.height }}"
+                  >
+                {%- endif -%}
+
+                {{- section.settings.after_image | image_url: width: section.settings.after_image.width | image_tag: sizes: sizes, widths: '300,400,500,600,800,1000,1200,1400,1600,1800,2000', class: 'object-fill rounded', draggable: false -}}
+              </picture>
+            {%- else -%}
+              {{- 'lifestyle-2' | placeholder_svg_tag: 'bg-text filter-invert rounded' | replace: '<svg', '<svg preserveAspectRatio="xMinYMin slice"' -}}
+            {%- endif -%}
+          </div>
+
+          {%- if section.settings.after_text != blank -%}
+            <p class="before-after__label before-after__label--right before-after__label--{{ section.settings.before_after_text_position }} h5">
+              {{- section.settings.after_text | escape -}}
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.after_link != blank -%}
+            <span class="before-after__link-indicator before-after__link-indicator--after">
+              {%- if section.settings.after_link_text != blank -%}
+                {{ section.settings.after_link_text | escape }}
+              {%- else -%}
+                Click to explore
+              {%- endif -%}
+            </span>
+          {%- endif -%}
+        </div>
+
+        <div class="before-after__cursor-wrapper">
+          <split-cursor class="before-after__cursor" tabindex="0" style="--background: {{ section.settings.drag_cursor_background.rgb }}">
+            <span class="sr-only">{{ 'general.accessibility.drag' | t }}</span>
+
+            <svg role="presentation" focusable="false" width="28" height="35" viewBox="0 0 32 40">
+              <path d="M0 16C0 7.16344 7.16344 0 16 0C24.8366 0 32 7.16344 32 16V24C32 32.8366 24.8366 40 16 40C7.16344 40 0 32.8366 0 24V16Z" fill="{{ section.settings.drag_cursor_background }}"></path>
+              <path fill="{{ section.settings.drag_cursor_color }}" d="M11 14H13V26H11zM15 14H17V26H15zM19 14H21V26H19z"></path>
+            </svg>
+          </split-cursor>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- comment -%}
+------------------------------------------------------------------------------------------------------------------------
+JAVASCRIPT
+------------------------------------------------------------------------------------------------------------------------
+{%- endcomment -%}
+
+<script>
+(function() {
+  const section = document.querySelector('[data-before-after-section]');
+  if (!section) return;
+
+  const beforeSide = section.querySelector('[data-before-side]');
+  const afterSide = section.querySelector('[data-after-side]');
+  
+  const beforeVideo = section.querySelector('[data-video-before]');
+  const afterVideo = section.querySelector('[data-video-after]');
+  
+  const beforePlayPause = section.querySelector('[data-play-pause-before]');
+  const afterPlayPause = section.querySelector('[data-play-pause-after]');
+  
+  const beforeLink = {{ section.settings.before_link | json }};
+  const afterLink = {{ section.settings.after_link | json }};
+  
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  let isDragging = false;
+  
+  const DRAG_THRESHOLD = 10; // pixels
+  const CLICK_TIME_THRESHOLD = 300; // milliseconds
+
+  // Remove default video controls that might appear
+  if (beforeVideo) {
+    beforeVideo.removeAttribute('controls');
+    beforeVideo.setAttribute('playsinline', '');
+  }
+  if (afterVideo) {
+    afterVideo.removeAttribute('controls');
+    afterVideo.setAttribute('playsinline', '');
+  }
+
+  // Video control functions
+  function updatePlayPauseButton(video, button) {
+    if (!button) return;
+    
+    const playIcon = button.querySelector('.play-icon');
+    const pauseIcon = button.querySelector('.pause-icon');
+    
+    if (video.paused) {
+      playIcon.style.display = 'block';
+      pauseIcon.style.display = 'none';
+    } else {
+      playIcon.style.display = 'none';
+      pauseIcon.style.display = 'block';
+    }
+  }
+
+  function toggleVideo(video, button) {
+    if (!video) return;
+    
+    if (video.paused) {
+      video.play();
+    } else {
+      video.pause();
+    }
+    
+    updatePlayPauseButton(video, button);
+  }
+
+  // Set up video play/pause buttons
+  if (beforePlayPause && beforeVideo) {
+    beforePlayPause.addEventListener('click', function(e) {
+      e.stopPropagation();
+      toggleVideo(beforeVideo, beforePlayPause);
+    });
+    
+    // Initialize button state
+    updatePlayPauseButton(beforeVideo, beforePlayPause);
+    
+    // Update button when video state changes
+    beforeVideo.addEventListener('play', () => updatePlayPauseButton(beforeVideo, beforePlayPause));
+    beforeVideo.addEventListener('pause', () => updatePlayPauseButton(beforeVideo, beforePlayPause));
+  }
+
+  if (afterPlayPause && afterVideo) {
+    afterPlayPause.addEventListener('click', function(e) {
+      e.stopPropagation();
+      toggleVideo(afterVideo, afterPlayPause);
+    });
+    
+    // Initialize button state
+    updatePlayPauseButton(afterVideo, afterPlayPause);
+    
+    // Update button when video state changes
+    afterVideo.addEventListener('play', () => updatePlayPauseButton(afterVideo, afterPlayPause));
+    afterVideo.addEventListener('pause', () => updatePlayPauseButton(afterVideo, afterPlayPause));
+  }
+
+  // Only initialize click navigation if at least one link is set
+  if (!beforeLink && !afterLink) return;
+
+  // Mouse events
+  function handleMouseDown(e) {
+    // Don't track if clicking on play/pause button
+    if (e.target.closest('[data-play-pause-before], [data-play-pause-after]')) {
+      return;
+    }
+    
+    startX = e.clientX;
+    startY = e.clientY;
+    startTime = Date.now();
+    isDragging = false;
+  }
+
+  function handleMouseMove(e) {
+    if (startX === 0 && startY === 0) return;
+    
+    const deltaX = Math.abs(e.clientX - startX);
+    const deltaY = Math.abs(e.clientY - startY);
+    
+    if (deltaX > DRAG_THRESHOLD || deltaY > DRAG_THRESHOLD) {
+      isDragging = true;
+    }
+  }
+
+  function handleMouseUp(e) {
+    // Don't navigate if clicking on play/pause button
+    if (e.target.closest('[data-play-pause-before], [data-play-pause-after]')) {
+      startX = 0;
+      startY = 0;
+      startTime = 0;
+      isDragging = false;
+      return;
+    }
+    
+    const deltaX = Math.abs(e.clientX - startX);
+    const deltaY = Math.abs(e.clientY - startY);
+    const deltaTime = Date.now() - startTime;
+    
+    // Only navigate if it was a click (minimal movement and quick)
+    if (!isDragging && deltaX < DRAG_THRESHOLD && deltaY < DRAG_THRESHOLD && deltaTime < CLICK_TIME_THRESHOLD) {
+      const target = e.currentTarget;
+      
+      if (target === beforeSide && beforeLink) {
+        window.location.href = beforeLink;
+      } else if (target === afterSide && afterLink) {
+        window.location.href = afterLink;
+      }
+    }
+    
+    // Reset
+    startX = 0;
+    startY = 0;
+    startTime = 0;
+    isDragging = false;
+  }
+
+  // Touch events
+  function handleTouchStart(e) {
+    // Don't track if touching play/pause button
+    if (e.target.closest('[data-play-pause-before], [data-play-pause-after]')) {
+      return;
+    }
+    
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+    isDragging = false;
+  }
+
+  function handleTouchMove(e) {
+    if (e.touches.length !== 1 || startX === 0) return;
+    
+    const deltaX = Math.abs(e.touches[0].clientX - startX);
+    const deltaY = Math.abs(e.touches[0].clientY - startY);
+    
+    if (deltaX > DRAG_THRESHOLD || deltaY > DRAG_THRESHOLD) {
+      isDragging = true;
+    }
+  }
+
+  function handleTouchEnd(e) {
+    // Don't navigate if touching play/pause button
+    if (e.target.closest('[data-play-pause-before], [data-play-pause-after]')) {
+      startX = 0;
+      startY = 0;
+      startTime = 0;
+      isDragging = false;
+      return;
+    }
+    
+    if (e.changedTouches.length !== 1) return;
+    
+    const deltaX = Math.abs(e.changedTouches[0].clientX - startX);
+    const deltaY = Math.abs(e.changedTouches[0].clientY - startY);
+    const deltaTime = Date.now() - startTime;
+    
+    if (!isDragging && deltaX < DRAG_THRESHOLD && deltaY < DRAG_THRESHOLD && deltaTime < CLICK_TIME_THRESHOLD) {
+      const target = e.currentTarget;
+      
+      if (target === beforeSide && beforeLink) {
+        window.location.href = beforeLink;
+      } else if (target === afterSide && afterLink) {
+        window.location.href = afterLink;
+      }
+    }
+    
+    startX = 0;
+    startY = 0;
+    startTime = 0;
+    isDragging = false;
+  }
+
+  // Attach event listeners to before side
+  if (beforeLink && beforeSide) {
+    beforeSide.addEventListener('mousedown', handleMouseDown);
+    beforeSide.addEventListener('mousemove', handleMouseMove);
+    beforeSide.addEventListener('mouseup', handleMouseUp);
+    beforeSide.addEventListener('touchstart', handleTouchStart, { passive: true });
+    beforeSide.addEventListener('touchmove', handleTouchMove, { passive: true });
+    beforeSide.addEventListener('touchend', handleTouchEnd);
+    
+    // Keyboard accessibility
+    beforeSide.setAttribute('role', 'link');
+    beforeSide.setAttribute('tabindex', '0');
+    beforeSide.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = beforeLink;
+      }
+    });
+  }
+
+  // Attach event listeners to after side
+  if (afterLink && afterSide) {
+    afterSide.addEventListener('mousedown', handleMouseDown);
+    afterSide.addEventListener('mousemove', handleMouseMove);
+    afterSide.addEventListener('mouseup', handleMouseUp);
+    afterSide.addEventListener('touchstart', handleTouchStart, { passive: true });
+    afterSide.addEventListener('touchmove', handleTouchMove, { passive: true });
+    afterSide.addEventListener('touchend', handleTouchEnd);
+    
+    // Keyboard accessibility
+    afterSide.setAttribute('role', 'link');
+    afterSide.setAttribute('tabindex', '0');
+    afterSide.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = afterLink;
+      }
+    });
+  }
+
+  // Sync videos if both are present (optional feature)
+  const syncVideos = {{ section.settings.sync_videos | json }};
+  if (syncVideos && beforeVideo && afterVideo) {
+    beforeVideo.addEventListener('play', () => {
+      if (afterVideo.paused) afterVideo.play();
+    });
+    
+    beforeVideo.addEventListener('pause', () => {
+      if (!afterVideo.paused) afterVideo.pause();
+    });
+    
+    afterVideo.addEventListener('play', () => {
+      if (beforeVideo.paused) beforeVideo.play();
+    });
+    
+    afterVideo.addEventListener('pause', () => {
+      if (!beforeVideo.paused) beforeVideo.pause();
+    });
+    
+    // Sync playback position
+    beforeVideo.addEventListener('timeupdate', () => {
+      if (Math.abs(beforeVideo.currentTime - afterVideo.currentTime) > 0.5) {
+        afterVideo.currentTime = beforeVideo.currentTime;
+      }
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Before/after image",
+  "class": "shopify-section--before-after-image",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "custom.overlay"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Before/after"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content",
+      "default": "<p>Showcase your product benefit by using before/after image comparison.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Before (Left Side) Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image",
+      "label": "Before image",
+      "info": "2000 x 1200px .jpg recommended. Ignored if video is set."
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image_mobile",
+      "label": "Before image (mobile)",
+      "info": "1200 x 1200px .jpg recommended"
+    },
+    {
+      "type": "video",
+      "id": "before_video",
+      "label": "Before video",
+      "info": "Video takes priority over image if both are set"
+    },
+    {
+      "type": "checkbox",
+      "id": "before_video_autoplay",
+      "label": "Autoplay before video",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "before_video_loop",
+      "label": "Loop before video",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "before_video_muted",
+      "label": "Mute before video",
+      "default": true,
+      "info": "Required for autoplay to work"
+    },
+    {
+      "type": "checkbox",
+      "id": "before_video_controls",
+      "label": "Show play/pause button",
+      "default": false,
+      "info": "Show a custom play/pause button for the before video"
+    },
+    {
+      "type": "header",
+      "content": "After (Right Side) Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image",
+      "label": "After image",
+      "info": "Dimensions should match before media. Ignored if video is set."
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image_mobile",
+      "label": "After image (mobile)",
+      "info": "1200 x 1200px .jpg recommended"
+    },
+    {
+      "type": "video",
+      "id": "after_video",
+      "label": "After video",
+      "info": "Video takes priority over image if both are set"
+    },
+    {
+      "type": "checkbox",
+      "id": "after_video_autoplay",
+      "label": "Autoplay after video",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "after_video_loop",
+      "label": "Loop after video",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "after_video_muted",
+      "label": "Mute after video",
+      "default": true,
+      "info": "Required for autoplay to work"
+    },
+    {
+      "type": "checkbox",
+      "id": "after_video_controls",
+      "label": "Show play/pause button",
+      "default": false,
+      "info": "Show a custom play/pause button for the after video"
+    },
+    {
+      "type": "header",
+      "content": "Video Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "sync_videos",
+      "label": "Sync video playback",
+      "default": false,
+      "info": "Play/pause both videos together when both sides are videos"
+    },
+    {
+      "type": "header",
+      "content": "Visual Effects"
+    },
+    {
+      "type": "checkbox",
+      "id": "hover_opacity_effect",
+      "label": "Enable hover opacity effect",
+      "default": false,
+      "info": "Slight opacity change on hover to indicate clickability"
+    },
+    {
+      "type": "checkbox",
+      "id": "expand_image",
+      "label": "Expand image",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "text_position",
+      "label": "Text position",
+      "options": [
+        {
+          "value": "start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "end",
+          "label": "Right"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "before_after_text_position",
+      "label": "Before/after text position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "top"
+    },
+    {
+      "type": "text",
+      "id": "before_text",
+      "label": "Before text",
+      "default": "Before"
+    },
+    {
+      "type": "text",
+      "id": "after_text",
+      "label": "After text",
+      "default": "After"
+    },
+    {
+      "type": "header",
+      "content": "Clickable Links",
+      "info": "Make each side clickable to navigate to different pages"
+    },
+    {
+      "type": "url",
+      "id": "before_link",
+      "label": "Before side link",
+      "info": "URL to navigate when clicking the before (left) side"
+    },
+    {
+      "type": "text",
+      "id": "before_link_text",
+      "label": "Before link hint text",
+      "default": "Click to explore",
+      "info": "Text shown on hover (optional)"
+    },
+    {
+      "type": "url",
+      "id": "after_link",
+      "label": "After side link",
+      "info": "URL to navigate when clicking the after (right) side"
+    },
+    {
+      "type": "text",
+      "id": "after_link_text",
+      "label": "After link hint text",
+      "default": "Click to explore",
+      "info": "Text shown on hover (optional)"
+    },
+    {
+      "type": "range",
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "label": "Drag initial position",
+      "id": "drag_initial_position",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Colors",
+      "info": "Gradient replaces solid colors when set."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text"
+    },
+    {
+      "type": "color",
+      "id": "before_text_color",
+      "label": "Before text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "after_text_color",
+      "label": "After text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "drag_cursor_background",
+      "label": "Drag cursor background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "drag_cursor_color",
+      "label": "Drag cursor color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Before/after image",
+      "category": "Media"
+    }
+  ]
+}
+{% endschema %}

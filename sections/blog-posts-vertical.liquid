@@ -1,0 +1,528 @@
+{%- render 'section-spacing-collapsing' -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --blog-posts-per-row: 1;
+  }
+
+  #shopify-section-{{ section.id }} .blog-posts-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-item {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-image {
+    width: 100%;
+    aspect-ratio: 343/228;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-title {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    color: var(--color-foreground);
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-excerpt {
+    font-size: 0.875rem;
+    line-height: 1.25;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--color-foreground);
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-tags {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1rem;
+    background-color: black;
+    color: white;
+    padding: 0.25rem;
+    border-radius: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-date {
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-foreground);
+  }
+
+  #shopify-section-{{ section.id }} .blog-post-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  @media screen and (min-width: 1024px) {
+    #shopify-section-{{ section.id }} .blog-posts-vertical {
+      gap: 3rem;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-item {
+      grid-template-columns: 600px 1fr;
+      gap: 3rem;
+      height: 400px;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-image {
+      width: 600px;
+      height: 400px;
+      aspect-ratio: 600/400;
+      margin-bottom: 0;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 400px;
+      padding: 0;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-title {
+      font-size: 2.5rem;
+      font-weight: 600;
+      line-height: 1.1;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-spacer {
+      flex-grow: 1;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-bottom-content {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-excerpt {
+      font-size: 1rem;
+      line-height: 1.4;
+      margin-bottom: 0;
+    }
+
+    #shopify-section-{{ section.id }} .blog-post-meta {
+      margin-top: 0;
+    }
+  }
+</style>
+
+<div {% render 'section-properties' %}>
+  <div class="section-stack">
+    <div class="mb-7 flex items-center justify-between lg:mb-10">
+      {%- if section.settings.title != blank -%}
+        <h2 class="text-2xl font-medium lg:text-4xl" style="{% if section.settings.heading_color != blank %}color: {{ section.settings.heading_color }};{% endif %}">
+          {{ section.settings.title }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.link_url != blank and section.settings.link_text != blank -%}
+        <a href="{{ section.settings.link_url }}" class="hidden lg:flex group/button overflow-hidden transition-colors ease-out bg-black text-white px-6 py-3 rounded">
+          <div class="relative size-full">
+            <span class="invisible relative whitespace-nowrap opacity-0" aria-hidden="true">{{ section.settings.link_text }}</span>
+            <span class="origin-left-top absolute left-0 top-0 flex size-full items-center justify-center">{{ section.settings.link_text }}</span>
+          </div>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <ul class="blog-posts-vertical mb-7 lg:mb-0">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'blog' -%}
+            {%- capture sizes -%}(max-width: 699px) calc(100vw - 40px), 600px{%- endcapture -%}
+
+            {%- for article in block.settings.blog.articles limit: block.settings.posts_count -%}
+              <li class="blog-post-item">
+                <a href="{{ article.url }}" class="blog-post-link" aria-label="{{ article.title }}"></a>
+                <div class="blog-post-image">
+                  {%- if article.image -%}
+                    <img 
+                      src="{{ article.image | image_url: width: 600 }}"
+                      alt="{{ article.image.alt | default: article.title }}"
+                      width="600"
+                      height="400"
+                      loading="lazy"
+                      srcset="{{ article.image | image_url: width: 343 }} 343w,
+                              {{ article.image | image_url: width: 600 }} 600w,
+                              {{ article.image | image_url: width: 800 }} 800w,
+                              {{ article.image | image_url: width: 1200 }} 1200w"
+                      sizes="{{ sizes }}"
+                    />
+                  {%- else -%}
+                    <div style="width: 100%; height: 100%; background-color: #f3f4f6;"></div>
+                  {%- endif -%}
+                </div>
+                <div class="blog-post-content">
+                  <h2 class="blog-post-title">{{ article.title }}</h2>
+                  <div class="blog-post-spacer"></div>
+                  <div class="blog-post-bottom-content">
+                    {%- if section.settings.show_excerpt and article.excerpt != blank -%}
+                      <div class="blog-post-excerpt">{{ article.excerpt | strip_html | truncate: 150 }}</div>
+                    {%- endif -%}
+                    <div class="blog-post-meta">
+                      {%- if section.settings.show_category and article.tags.size > 0 -%}
+                        <ul class="blog-post-tags">
+                          {%- for tag in article.tags limit: 1 -%}
+                            <li class="blog-post-tag">{{ tag }}</li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                      {%- if section.settings.show_date -%}
+                        <time class="blog-post-date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+                          {{ article.published_at | date: '%d %B %Y' }}
+                        </time>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            {%- else -%}
+              {%- for i in (1..3) -%}
+                <li class="blog-post-item">
+                  <div class="blog-post-image">
+                    <div style="width: 100%; height: 100%; background-color: #f3f4f6;"></div>
+                  </div>
+                  <div class="blog-post-content">
+                    <h2 class="blog-post-title">Sample Blog Post Title</h2>
+                    <div class="blog-post-spacer"></div>
+                    <div class="blog-post-bottom-content">
+                      {%- if section.settings.show_excerpt -%}
+                        <div class="blog-post-excerpt">This is a sample excerpt for a blog post...</div>
+                      {%- endif -%}
+                      <div class="blog-post-meta">
+                        {%- if section.settings.show_category -%}
+                          <ul class="blog-post-tags">
+                            <li class="blog-post-tag">Sample Tag</li>
+                          </ul>
+                        {%- endif -%}
+                        {%- if section.settings.show_date -%}
+                          <time class="blog-post-date" datetime="{{ 'now' | date: '%Y-%m-%d' }}">
+                            {{ 'now' | date: '%d %B %Y' }}
+                          </time>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              {%- endfor -%}
+            {%- endfor -%}
+
+          {%- when 'article' -%}
+            {%- capture sizes -%}(max-width: 699px) calc(100vw - 40px), 600px{%- endcapture -%}
+
+            {%- if block.settings.article != blank -%}
+              <li class="blog-post-item">
+                <a href="{{ block.settings.article.url }}" class="blog-post-link" aria-label="{{ block.settings.article.title }}"></a>
+                <div class="blog-post-image">
+                  {%- if block.settings.article.image -%}
+                    <img 
+                      src="{{ block.settings.article.image | image_url: width: 600 }}"
+                      alt="{{ block.settings.article.image.alt | default: block.settings.article.title }}"
+                      width="600"
+                      height="400"
+                      loading="lazy"
+                      srcset="{{ block.settings.article.image | image_url: width: 343 }} 343w,
+                              {{ block.settings.article.image | image_url: width: 600 }} 600w,
+                              {{ block.settings.article.image | image_url: width: 800 }} 800w,
+                              {{ block.settings.article.image | image_url: width: 1200 }} 1200w"
+                      sizes="{{ sizes }}"
+                    />
+                  {%- else -%}
+                    <div style="width: 100%; height: 100%; background-color: #f3f4f6;"></div>
+                  {%- endif -%}
+                </div>
+                <div class="blog-post-content" style="{% if block.settings.background %}background-color: {{ block.settings.background }};{% endif %} {% if block.settings.text_color %}color: {{ block.settings.text_color }};{% endif %}">
+                  <h2 class="blog-post-title">{{ block.settings.article.title }}</h2>
+                  <div class="blog-post-spacer"></div>
+                  <div class="blog-post-bottom-content">
+                    {%- if section.settings.show_excerpt and block.settings.article.excerpt != blank -%}
+                      <div class="blog-post-excerpt">{{ block.settings.article.excerpt | strip_html | truncate: 150 }}</div>
+                    {%- endif -%}
+                    <div class="blog-post-meta">
+                      {%- if section.settings.show_category and block.settings.article.tags.size > 0 -%}
+                        <ul class="blog-post-tags">
+                          {%- for tag in block.settings.article.tags limit: 1 -%}
+                            <li class="blog-post-tag">{{ tag }}</li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                      {%- if section.settings.show_date -%}
+                        <time class="blog-post-date" datetime="{{ block.settings.article.published_at | date: '%Y-%m-%d' }}">
+                          {{ block.settings.article.published_at | date: '%d %B %Y' }}
+                        </time>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            {%- else -%}
+              <li class="blog-post-item">
+                <div class="blog-post-image">
+                  <div style="width: 100%; height: 100%; background-color: #f3f4f6;"></div>
+                </div>
+                <div class="blog-post-content">
+                  <h2 class="blog-post-title">Featured Blog Post Title</h2>
+                  <div class="blog-post-spacer"></div>
+                  <div class="blog-post-bottom-content">
+                    {%- if section.settings.show_excerpt -%}
+                      <div class="blog-post-excerpt">This is a sample excerpt for a featured blog post...</div>
+                    {%- endif -%}
+                    <div class="blog-post-meta">
+                      {%- if section.settings.show_category -%}
+                        <ul class="blog-post-tags">
+                          <li class="blog-post-tag">Featured</li>
+                        </ul>
+                      {%- endif -%}
+                      {%- if section.settings.show_date -%}
+                        <time class="blog-post-date" datetime="{{ 'now' | date: '%Y-%m-%d' }}">
+                          {{ 'now' | date: '%d %B %Y' }}
+                        </time>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </ul>
+
+    {%- if section.settings.link_url != blank and section.settings.link_text != blank -%}
+      <a href="{{ section.settings.link_url }}" class="lg:hidden group/button overflow-hidden transition-colors ease-out bg-black text-white px-6 py-3 rounded w-full text-center">
+        <div class="relative size-full">
+          <span class="invisible relative whitespace-nowrap opacity-0" aria-hidden="true">{{ section.settings.link_text }}</span>
+          <span class="origin-left-top absolute left-0 top-0 flex size-full items-center justify-center">{{ section.settings.link_text }}</span>
+        </div>
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts (Vertical)",
+  "class": "shopify-section--blog-posts-vertical",
+  "tag": "section",
+  "disabled_on": {
+    "templates": ["password"],
+    "groups": ["header", "custom.overlay"]
+  },
+  "max_blocks": 1,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_comments_count",
+      "label": "Show comments count",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_category",
+      "label": "Show category",
+      "info": "Add tag organize blog posts [Learn more](https://help.shopify.com/en/manual/online-store/blogs/writing-blogs#add-tags-to-a-blog-post).",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Latest News"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link URL"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Link text",
+      "default": "View all"
+    },
+    {
+      "type": "header",
+      "content": "Colors",
+      "info": "Gradient replaces solid colors when set."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color"
+    },
+    {
+      "type": "color_background",
+      "id": "heading_gradient",
+      "label": "Heading gradient"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "blog",
+      "name": "Blog",
+      "settings": [
+        {
+          "type": "blog",
+          "id": "blog",
+          "label": "Blog"
+        },
+        {
+          "type": "range",
+          "id": "posts_count",
+          "min": 2,
+          "max": 6,
+          "label": "Posts to show",
+          "default": 3
+        },
+        {
+          "type": "checkbox",
+          "id": "stack_items",
+          "label": "Stack on mobile",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "article",
+      "name": "Blog post",
+      "settings": [
+        {
+          "type": "article",
+          "id": "article",
+          "label": "Blog post"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts (Vertical)",
+      "category": "Content",
+      "blocks": [
+        {
+          "type": "blog",
+          "settings": {
+            "blog": "news"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Featured blog post (Vertical)",
+      "category": "Content",
+      "settings": {
+        "title": "Latest News",
+        "link_text": "View all"
+      },
+      "blocks": [
+        {
+          "type": "article"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

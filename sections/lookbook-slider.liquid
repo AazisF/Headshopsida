@@ -1,0 +1,400 @@
+{{ 'lookbook-slider.css' | asset_url | stylesheet_tag }}
+
+<div class="lookbook-slider-section" data-section-id="{{ section.id }}" style="--section-padding-top: {{ section.settings.section_padding_top }}px; --section-padding-bottom: {{ section.settings.section_padding_bottom }}px;">
+  
+  {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+    <div class="lookbook-header">
+      <div class="lookbook-header-content">
+        <div class="lookbook-titles">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="lookbook-title">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+          {%- if section.settings.subheading != blank -%}
+            <p class="lookbook-subtitle">{{ section.settings.subheading }}</p>
+          {%- endif -%}
+        </div>
+        
+        {%- if section.settings.button_text != blank and section.settings.button_url != blank -%}
+          <div class="lookbook-header-button">
+            <a href="{{ section.settings.button_url }}" class="lookbook-view-all-btn">
+              <span class="btn-text">{{ section.settings.button_text }}</span>
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="lookbook-slider-wrapper">
+    <div class="lookbook-slider-container" data-slider-id="{{ section.id }}" data-slides-count="{{ section.blocks.size }}">
+      <div class="lookbook-slider-track" id="lookbook-track-{{ section.id }}">
+        {%- for block in section.blocks -%}
+          <div class="lookbook-slide" data-block-id="{{ block.id }}">
+            <article class="lookbook-card">
+              <a href="{{ block.settings.url | default: '#' }}" class="lookbook-link" {% if block.settings.url == blank %}tabindex="-1"{% endif %}>
+                <div class="lookbook-image-wrapper">
+                  {%- if block.settings.image != blank -%}
+                    {%- assign image_width = block.settings.image.width -%}
+                    {%- assign image_height = block.settings.image.height -%}
+                    <img 
+                      src="{{ block.settings.image | image_url: width: 600 }}"
+                      srcset="{{ block.settings.image | image_url: width: 300 }} 300w,
+                              {{ block.settings.image | image_url: width: 450 }} 450w,
+                              {{ block.settings.image | image_url: width: 600 }} 600w,
+                              {{ block.settings.image | image_url: width: 900 }} 900w"
+                      sizes="(max-width: 768px) 85vw, (max-width: 1024px) 45vw, 33vw"
+                      alt="{{ block.settings.title | default: 'Lookbook image' }}"
+                      loading="lazy"
+                      width="{{ image_width }}"
+                      height="{{ image_height }}"
+                      class="lookbook-image"
+                    >
+                  {%- else -%}
+                    <div class="lookbook-placeholder">
+                      <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="1.5"/>
+                        <circle cx="8.5" cy="8.5" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+                        <polyline points="21,15 16,10 5,21" stroke="currentColor" stroke-width="1.5"/>
+                      </svg>
+                    </div>
+                  {%- endif -%}
+                </div>
+                
+                <div class="lookbook-overlay">
+                  <div class="lookbook-content">
+                    {%- if block.settings.date != blank -%}
+                      <time class="lookbook-date">{{ block.settings.date }}</time>
+                    {%- endif -%}
+                    {%- if block.settings.title != blank -%}
+                      <h3 class="lookbook-slide-title">{{ block.settings.title }}</h3>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </a>
+            </article>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+    
+    <div class="lookbook-drag-hint" id="lookbook-hint-{{ section.id }}">
+      <span class="drag-text">Click & drag</span>
+    </div>
+  </div>
+  
+  {%- if section.settings.button_text != blank and section.settings.button_url != blank -%}
+    <div class="lookbook-mobile-button">
+      <a href="{{ section.settings.button_url }}" class="lookbook-view-all-btn-mobile">
+        {{ section.settings.button_text }}
+      </a>
+    </div>
+  {%- endif -%}
+</div>
+
+<style>
+  /* Base styles for the slider track */
+  .lookbook-slider-track {
+    display: flex;
+    gap: 1rem;
+    transition: transform 0.3s ease;
+  }
+
+  /* When content fits and should be centered */
+  .lookbook-slider-container.is-centered .lookbook-slider-track {
+    justify-content: center;
+    overflow-x: visible !important;
+    cursor: default !important;
+  }
+
+  /* When content overflows and should scroll */
+  .lookbook-slider-container.is-scrollable .lookbook-slider-track {
+    overflow-x: auto;
+    cursor: grab;
+    justify-content: flex-start;
+  }
+
+  .lookbook-slider-container.is-scrollable .lookbook-slider-track.dragging {
+    cursor: grabbing;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .lookbook-slider-container.is-scrollable .lookbook-slider-track {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .lookbook-slider-container.is-scrollable .lookbook-slider-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide drag hint when centered */
+  .lookbook-slider-container.is-centered .lookbook-drag-hint {
+    display: none !important;
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const sliderContainer = document.querySelector('[data-slider-id="{{ section.id }}"]');
+  const sliderTrack = document.getElementById('lookbook-track-{{ section.id }}');
+  const dragHint = document.getElementById('lookbook-hint-{{ section.id }}');
+  
+  if (!sliderContainer || !sliderTrack) return;
+  
+  let isDown = false;
+  let startX;
+  let scrollLeft;
+  let isDragging = false;
+  let isScrollable = false;
+
+  // Function to check if content overflows and needs scrolling
+  function checkScrollable() {
+    // Wait for images to load and layout to be complete
+    setTimeout(() => {
+      const containerWidth = sliderContainer.offsetWidth;
+      const trackWidth = sliderTrack.scrollWidth;
+      const hasOverflow = trackWidth > containerWidth;
+      
+      // Update scrollable state
+      isScrollable = hasOverflow;
+      
+      // Remove existing classes
+      sliderContainer.classList.remove('is-scrollable', 'is-centered');
+      
+      // Add appropriate class
+      if (isScrollable) {
+        sliderContainer.classList.add('is-scrollable');
+        if (dragHint) dragHint.style.display = 'block';
+      } else {
+        sliderContainer.classList.add('is-centered');
+        if (dragHint) dragHint.style.display = 'none';
+      }
+      
+      // Reset scroll position when switching to centered
+      if (!isScrollable) {
+        sliderTrack.scrollLeft = 0;
+      }
+    }, 100);
+  }
+
+  // Initial check after a delay to ensure images are loaded
+  setTimeout(checkScrollable, 300);
+
+  // Recheck on window resize
+  let resizeTimeout;
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(checkScrollable, 150);
+  });
+
+  // Only add drag functionality if scrollable
+  function handleStart(e) {
+    if (!isScrollable) return;
+    
+    isDown = true;
+    isDragging = false;
+    sliderTrack.classList.add('dragging');
+    
+    // Prevent default behavior
+    e.preventDefault();
+    
+    const clientX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
+    startX = clientX - sliderTrack.offsetLeft;
+    scrollLeft = sliderTrack.scrollLeft;
+  }
+
+  function handleMove(e) {
+    if (!isDown || !isScrollable) return;
+    
+    e.preventDefault();
+    isDragging = true;
+    
+    const clientX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
+    const x = clientX - sliderTrack.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    sliderTrack.scrollLeft = scrollLeft - walk;
+  }
+
+  function handleEnd(e) {
+    if (!isScrollable) return;
+    
+    isDown = false;
+    sliderTrack.classList.remove('dragging');
+    
+    // Prevent click if dragging
+    if (isDragging) {
+      setTimeout(() => { isDragging = false; }, 10);
+    }
+  }
+
+  // Event listeners
+  sliderTrack.addEventListener('dragstart', function(e) {
+    if (isScrollable) e.preventDefault();
+  });
+
+  sliderTrack.addEventListener('contextmenu', function(e) {
+    if (isDragging && isScrollable) {
+      e.preventDefault();
+    }
+  });
+
+  // Mouse events
+  sliderTrack.addEventListener('mousedown', handleStart);
+  sliderTrack.addEventListener('mousemove', handleMove);
+  sliderTrack.addEventListener('mouseup', handleEnd);
+  sliderTrack.addEventListener('mouseleave', handleEnd);
+  
+  // Touch events
+  sliderTrack.addEventListener('touchstart', handleStart, { passive: false });
+  sliderTrack.addEventListener('touchmove', handleMove, { passive: false });
+  sliderTrack.addEventListener('touchend', handleEnd);
+
+  // Prevent clicks during drag
+  sliderTrack.addEventListener('click', function(e) {
+    if (isDragging && isScrollable) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      return false;
+    }
+  }, true);
+
+  // Prevent link clicks during drag
+  const links = sliderTrack.querySelectorAll('a');
+  links.forEach(link => {
+    link.addEventListener('click', function(e) {
+      if (isDragging && isScrollable) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    });
+  });
+
+  // Add wheel scrolling support only when scrollable
+  sliderTrack.addEventListener('wheel', function(e) {
+    if (isScrollable && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      e.preventDefault();
+      sliderTrack.scrollLeft += e.deltaX;
+    }
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Lookbook Slider",
+  "tag": "section",
+  "class": "section-lookbook-slider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Lookbooks"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding bottom",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Lookbook Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Lookbook Title"
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Date",
+          "default": "01 January 2025"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook Slider",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "title": "Spring Summer 2025",
+            "date": "04 February 2025"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "title": "Autumn Winter 2024",
+            "date": "13 November 2024"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "title": "Summer Collection",
+            "date": "02 September 2024"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

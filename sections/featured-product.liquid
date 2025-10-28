@@ -1,0 +1,1565 @@
+{%- render 'section-spacing-collapsing' -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --product-grid: auto / minmax(0, 1fr);
+    --product-gallery-media-list-grid: auto / auto-flow {% if section.settings.mobile_carousel_control == 'free_scroll' %}{% if section.settings.mobile_media_size == 'expanded' %}84vw{% else %}73vw{% endif %}{% else %}100%{% endif %};
+    --product-gallery-media-list-gap: {% if section.settings.mobile_media_size == 'expanded' %}var(--spacing-0-5){% else %}var(--grid-gutter){% endif %};
+  }
+
+  @media screen and (max-width: 999px) {
+    #shopify-section-{{ section.id }} {
+      --section-spacing-block-start: {% if section.settings.mobile_media_size == 'expanded' %}0px{% else %}var(--container-gutter){% endif %};
+    }
+  }
+
+  @media screen and (min-width: 1000px) {
+    #shopify-section-{{ section.id }} {
+    {%- assign media_ratio = section.settings.desktop_media_width | divided_by: 50.0 -%}
+      --product-grid: auto / minmax(0, {{ media_ratio }}fr) minmax(0, {{ 2.0 | minus: media_ratio }}fr);
+      --product-gallery-media-list-grid: {% if section.settings.desktop_media_layout contains 'grid' %}auto-flow dense / repeat({% if section.settings.desktop_media_layout == 'grid_one' %}1{% else %}2{% endif %}, minmax(0, 1fr)){% else %}auto / auto-flow 100%{% endif %};
+      --product-gallery-media-list-gap: calc(var(--grid-gutter) / 2);
+    }
+
+  {%- if section.settings.desktop_media_layout == 'grid_highlight' -%}
+    #shopify-section-{{ section.id }} .product-gallery__media-list > :not([hidden]) {
+      grid-column: span 2;
+    }
+
+    #shopify-section-{{ section.id }} .product-gallery__media-list > :not([hidden]) ~ *:not(.product-gallery__media--expand) {
+      grid-column: span 1;
+    }
+  {%- endif -%}
+  }
+
+  @media screen and (min-width: 1400px) {
+    #shopify-section-{{ section.id }} {
+      --product-gallery-media-list-gap: var(--grid-gutter);
+    }
+  }
+
+  /* Custom label styles */
+  #shopify-section-{{ section.id }} .product-label {
+    position: absolute;
+    z-index: 10;
+    max-width: {{ section.settings.label_width | default: 80 }}px;
+    height: auto;
+    pointer-events: none;
+    
+    {%- case section.settings.label_position -%}
+      {%- when 'top-left' -%}
+        top: {{ section.settings.label_offset_y | default: 20 }}px;
+        left: {{ section.settings.label_offset_x | default: 20 }}px;
+      {%- when 'top-right' -%}
+        top: {{ section.settings.label_offset_y | default: 20 }}px;
+        right: {{ section.settings.label_offset_x | default: 20 }}px;
+      {%- when 'bottom-left' -%}
+        bottom: {{ section.settings.label_offset_y | default: 20 }}px;
+        left: {{ section.settings.label_offset_x | default: 20 }}px;
+      {%- when 'bottom-right' -%}
+        bottom: {{ section.settings.label_offset_y | default: 20 }}px;
+        right: {{ section.settings.label_offset_x | default: 20 }}px;
+      {%- when 'center' -%}
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      {%- when 'top-center' -%}
+        top: {{ section.settings.label_offset_y | default: 20 }}px;
+        left: 50%;
+        transform: translateX(-50%);
+      {%- when 'bottom-center' -%}
+        bottom: {{ section.settings.label_offset_y | default: 20 }}px;
+        left: 50%;
+        transform: translateX(-50%);
+    {%- endcase -%}
+  }
+
+  /* Mobile responsive adjustments for label */
+  @media screen and (max-width: 999px) {
+    #shopify-section-{{ section.id }} .product-label {
+      max-width: {{ section.settings.label_width_mobile | default: 60 }}px;
+      
+      {%- case section.settings.label_position -%}
+        {%- when 'top-left' -%}
+          top: {{ section.settings.label_offset_y_mobile | default: 15 }}px;
+          left: {{ section.settings.label_offset_x_mobile | default: 15 }}px;
+        {%- when 'top-right' -%}
+          top: {{ section.settings.label_offset_y_mobile | default: 15 }}px;
+          right: {{ section.settings.label_offset_x_mobile | default: 15 }}px;
+        {%- when 'bottom-left' -%}
+          bottom: {{ section.settings.label_offset_y_mobile | default: 15 }}px;
+          left: {{ section.settings.label_offset_x_mobile | default: 15 }}px;
+        {%- when 'bottom-right' -%}
+          bottom: {{ section.settings.label_offset_y_mobile | default: 15 }}px;
+          right: {{ section.settings.label_offset_x_mobile | default: 15 }}px;
+        {%- when 'top-center' -%}
+          top: {{ section.settings.label_offset_y_mobile | default: 15 }}px;
+        {%- when 'bottom-center' -%}
+          bottom: {{ section.settings.label_offset_y_mobile | default: 15 }}px;
+      {%- endcase -%}
+    }
+  }
+
+  /* Video overlay styles */
+  #shopify-section-{{ section.id }} .product-video-overlay {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    
+    {%- case section.settings.video_position -%}
+      {%- when 'top-left' -%}
+        top: {{ section.settings.video_offset_y | default: 20 }}px;
+        left: {{ section.settings.video_offset_x | default: 20 }}px;
+      {%- when 'top-right' -%}
+        top: {{ section.settings.video_offset_y | default: 20 }}px;
+        right: {{ section.settings.video_offset_x | default: 20 }}px;
+      {%- when 'bottom-left' -%}
+        bottom: {{ section.settings.video_offset_y | default: 20 }}px;
+        left: {{ section.settings.video_offset_x | default: 20 }}px;
+      {%- when 'bottom-right' -%}
+        bottom: {{ section.settings.video_offset_y | default: 20 }}px;
+        right: {{ section.settings.video_offset_x | default: 20 }}px;
+      {%- when 'center' -%}
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      {%- when 'full' -%}
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    {%- endcase -%}
+  }
+
+  #shopify-section-{{ section.id }} .product-video-overlay video {
+    display: block;
+    {%- if section.settings.video_position != 'full' -%}
+      max-width: {{ section.settings.video_width | default: 200 }}px;
+    {%- else -%}
+      width: 100%;
+      height: 100%;
+      object-fit: {{ section.settings.video_fit | default: 'cover' }};
+    {%- endif -%}
+    height: auto;
+  }
+
+  /* Mobile responsive adjustments for video */
+  @media screen and (max-width: 999px) {
+    #shopify-section-{{ section.id }} .product-video-overlay {
+      {%- case section.settings.video_position -%}
+        {%- when 'top-left' -%}
+          top: {{ section.settings.video_offset_y_mobile | default: 15 }}px;
+          left: {{ section.settings.video_offset_x_mobile | default: 15 }}px;
+        {%- when 'top-right' -%}
+          top: {{ section.settings.video_offset_y_mobile | default: 15 }}px;
+          right: {{ section.settings.video_offset_x_mobile | default: 15 }}px;
+        {%- when 'bottom-left' -%}
+          bottom: {{ section.settings.video_offset_y_mobile | default: 15 }}px;
+          left: {{ section.settings.video_offset_x_mobile | default: 15 }}px;
+        {%- when 'bottom-right' -%}
+          bottom: {{ section.settings.video_offset_y_mobile | default: 15 }}px;
+          right: {{ section.settings.video_offset_x_mobile | default: 15 }}px;
+      {%- endcase -%}
+    }
+
+    #shopify-section-{{ section.id }} .product-video-overlay video {
+      {%- if section.settings.video_position != 'full' -%}
+        max-width: {{ section.settings.video_width_mobile | default: 120 }}px;
+      {%- endif -%}
+    }
+  }
+
+  /* Ensure product container has relative positioning */
+  #shopify-section-{{ section.id }} .product {
+    position: relative;
+  }
+
+  #shopify-section-{{ section.id }} .product-gallery {
+    position: relative;
+  }
+</style>
+
+<div {% render 'section-properties', tight: true %}>
+  {%- capture product_form_id -%}featured-product-form-{{ section.id }}{%- endcapture -%}
+
+  <product-rerender id="featured-product-{{ section.id }}" observe-form="{{ product_form_id }}" allow-partial-rerender>
+    <div class="product">
+      {%- comment -%} Custom Label (Image) {%- endcomment -%}
+      {%- if section.settings.show_label and section.settings.label_image != blank -%}
+        <img 
+          src="{{ section.settings.label_image | image_url: width: section.settings.label_image.width }}" 
+          alt="{{ section.settings.label_image.alt | default: 'Product label' }}" 
+          class="product-label"
+          width="{{ section.settings.label_width | default: 80 }}"
+          height="auto"
+          loading="lazy"
+        >
+      {%- endif -%}
+
+      {%- comment -%} Custom Label (Video) {%- endcomment -%}
+      {%- if section.settings.show_label_video and section.settings.label_video_webm != blank or section.settings.label_video_hevc != blank -%}
+        <div class="product-label">
+          <video 
+            autoplay 
+            loop 
+            muted 
+            playsinline
+          >
+            {%- if section.settings.label_video_webm != blank -%}
+              <source src="{{ section.settings.label_video_webm }}" type="video/webm">
+            {%- endif -%}
+            {%- if section.settings.label_video_hevc != blank -%}
+              <source src="{{ section.settings.label_video_hevc }}" type="video/mp4">
+            {%- endif -%}
+          </video>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.product != blank -%}
+        {%- if section.settings.product.media.size > 0 -%}
+          <div style="position: relative;">
+            {%- render 'product-gallery', product: section.settings.product, product_form_id: product_form_id -%}
+            
+            {%- comment -%} Video Overlay on Product Gallery {%- endcomment -%}
+            {%- if section.settings.show_video_overlay and section.settings.overlay_video_webm != blank or section.settings.overlay_video_hevc != blank -%}
+              <div class="product-video-overlay">
+                <video 
+                  autoplay 
+                  loop 
+                  muted 
+                  playsinline
+                >
+                  {%- if section.settings.overlay_video_webm != blank -%}
+                    <source src="{{ section.settings.overlay_video_webm }}" type="video/webm">
+                  {%- endif -%}
+                  {%- if section.settings.overlay_video_hevc != blank -%}
+                    <source src="{{ section.settings.overlay_video_hevc }}" type="video/mp4">
+                  {%- endif -%}
+                </video>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- render 'product-info', 
+          product: section.settings.product, 
+          product_form_id: product_form_id, 
+          update_url: false,
+          context: 'featured_product'
+        -%}
+      {%- else -%}
+        <product-gallery form="placeholder-{{ section.id }}" class="product-gallery {% if section.settings.mobile_carousel_control contains 'dots' %}product-gallery--mobile-dots{% endif %} {% if section.settings.desktop_media_layout contains 'grid' %}product-gallery--desktop-grid{% else %}product-gallery--desktop-carousel{% endif %} {% if section.settings.desktop_media_layout == 'carousel_thumbnails_left' %}product-gallery--desktop-thumbnails-left{% endif %} {% if section.settings.mobile_media_size == 'expanded' %}product-gallery--mobile-expanded{% endif %}">
+          <div class="product-gallery__ar-wrapper">
+            <div class="product-gallery__media-list-wrapper">
+
+              <media-carousel desktop-mode="{{ section.settings.desktop_media_layout }}" adaptive-height class="product-gallery__media-list {% if section.settings.mobile_media_size == 'expanded' %}full-bleed{% else %}bleed{% endif %} scroll-area md:unbleed">
+                <div class="product-gallery__media {% if section.settings.mobile_carousel_control != 'free_scroll' %}snap-center{% endif %}">
+                  {{- 'product-1' | placeholder_svg_tag: 'placeholder rounded' -}}
+                </div>
+              </media-carousel>
+            </div>
+          </div>
+        </product-gallery>
+
+        <safe-sticky class="product-info">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'vendor' -%}
+                <div class="product-info__vendor" {{ block.shopify_attributes }}>{{- 'general.on_boarding.product_vendor' | t -}}</div>
+
+              {%- when 'title' -%}
+                <h2 class="product-info__title {{ block.settings.heading_tag }}" {{ block.shopify_attributes }}>{{ 'general.on_boarding.product_title' | t }}</h2>
+
+              {%- when 'price' -%}
+                <div class="product-info__price">
+                  <price-list class="price-list price-list--lg">
+                    <sale-price class="text-lg">{{ 4000 | money }}</sale-price>
+                  </price-list>
+                </div>
+
+              {%- when 'separator' -%}
+                <hr class="product-info__separator" {{ block.shopify_attributes }}>
+
+              {%- when 'description' -%}
+                <div class="product-info__description" {{ block.shopify_attributes }}>
+                  <div class="prose">
+                    {{- 'general.on_boarding.product_description' | t -}}
+                  </div>
+                </div>
+
+              {%- when 'quantity_selector' -%}
+                <div class="product-info__quantity-selector" {{ block.shopify_attributes }}>
+                  {%- assign variant = section.settings.product.selected_or_first_available_variant -%}
+
+                  <div class="form-control">
+                    <label for="{{ product_form_id }}-quantity" class="block-label text-subdued">{{- 'product.quantity.label' | t -}}:</label>
+
+                    <quantity-selector class="quantity-selector">
+                      <button type="button" class="quantity-selector__button" aria-label="{{ 'product.quantity.decrease_quantity' | t }}">{% render 'icon' with 'minus', width: 10, height: 2 %}</button>
+                      <input id="{{ product_form_id }}-quantity" type="number" is="quantity-input" inputmode="numeric" class="quantity-selector__input" name="quantity" form="{{ product_form_id }}" value="{{ variant.quantity_rule.min | default: 1 }}" step="{{ variant.quantity_rule.increment }}" min="{{ variant.quantity_rule.min }}" {% if variant.quantity_rule.max != nil %}max="{{ variant.quantity_rule.max }}"{% endif %} autocomplete="off">
+                      <button type="button" class="quantity-selector__button" aria-label="{{ 'product.quantity.increase_quantity' | t }}">{% render 'icon' with 'plus', width: 10, height: 10 %}</button>
+                    </quantity-selector>
+                  </div>
+
+                  {%- liquid
+                    assign quantity_rules = ''
+    
+                    if variant.quantity_rule.min > 1
+                      assign rule = 'product.quantity.minimum_of' | t: min: variant.quantity_rule.min
+                      assign quantity_rules = quantity_rules | append: ' / ' | append: rule
+                    endif
+    
+                    if variant.quantity_rule.max != nil
+                      assign rule = 'product.quantity.maximum_of' | t: max: variant.quantity_rule.max
+                      assign quantity_rules = quantity_rules | append: ' / ' | append: rule
+                    endif
+    
+                    if variant.quantity_rule.increment > 1
+                      assign rule = 'product.quantity.increment_of' | t: step: variant.quantity_rule.increment
+                      assign quantity_rules = quantity_rules | append: ' / ' | append: rule
+                    endif
+                  -%}
+    
+                  {%- if quantity_rules != blank -%}
+                    <p class="text-subdued text-sm">{{ quantity_rules | remove_first: ' / ' | capitalize }}</p>
+                  {%- endif -%}
+                </div>
+
+              {%- when 'buy_buttons' -%}
+                <div class="product-info__buy-buttons" {{ block.shopify_attributes }}>
+                  <buy-buttons class="buy-buttons">
+                    {%- capture button_content -%}{{ 'product.general.add_to_cart_button' | t }}{%- endcapture -%}
+                    {%- render 'button', content: button_content, type: 'submit', size: 'xl', background: block.settings.atc_button_background, text_color: block.settings.atc_button_text_color -%}
+                  </buy-buttons>
+                </div>
+            {%- endcase -%}
+          {%- endfor -%}
+        </safe-sticky>
+      {%- endif -%}
+    </div>
+  </product-rerender>
+</div>
+
+{% schema %}
+{
+  "name": "Featured product",
+  "class": "shopify-section--featured-product",
+  "tag": "section",
+  "disabled_on": {
+    "templates": ["password"],
+    "groups": ["header", "custom.overlay"]
+  },
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Style",
+          "options": [
+            {
+              "value": "h1",
+              "label": "X-Large"
+            },
+            {
+              "value": "h2",
+              "label": "Large"
+            },
+            {
+              "value": "h3",
+              "label": "Medium"
+            },
+            {
+              "value": "h4",
+              "label": "Small"
+            },
+            {
+              "value": "h5",
+              "label": "X-Small"
+            },
+            {
+              "value": "h6",
+              "label": "XX-Small"
+            }
+          ],
+          "default": "h2"
+        }
+      ]
+    },
+    {
+      "type": "sku",
+      "name": "SKU",
+      "limit": 1
+    },
+    {
+      "type": "badges",
+      "name": "Badges",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Use metafields to add custom badges. [Learn more](https://support.maestrooo.com/article/75-collection-displaying-custom-label)"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_taxes_notice",
+          "label": "Show taxes notice",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "payment_terms",
+      "name": "Payment installments",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "To display payment installments, your store needs to support Shop Pay Installments. [Learn more](https://help.shopify.com/en/manual/payments/shop-pay-installments)"
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Rating",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "To display a rating, add a product rating app. [Learn more](https://apps.shopify.com/categories/store-design-social-proof-product-reviews)"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_empty",
+          "label": "Show if no reviews",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "separator",
+      "name": "Separator"
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "picto-coupon",
+              "label": "Coupon"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom icon",
+          "info": "96 x 96px .png or .svg recommended. Only used when content is collapsed."
+        },
+        {
+          "type": "range",
+          "id": "icon_width",
+          "min": 16,
+          "max": 48,
+          "step": 2,
+          "unit": "px",
+          "label": "Icon width",
+          "default": 20
+        },
+        {
+          "type": "checkbox",
+          "id": "collapse_content",
+          "label": "Collapse content",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "hide_sold_out_variants",
+          "label": "Hide sold out variants",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "stack_blocks",
+          "label": "Stack options on mobile",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "selector_style",
+          "label": "Selector style",
+          "options": [
+            {
+              "value": "block",
+              "label": "Block"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            }
+          ],
+          "default": "block"
+        },
+        {
+          "type": "select",
+          "id": "swatch_selector_style",
+          "label": "Swatch selector style",
+          "options": [
+            {
+              "value": "swatch",
+              "label": "Swatch"
+            },
+            {
+              "value": "block_swatch",
+              "label": "Block with swatch"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "swatch"
+        },
+        {
+          "type": "text",
+          "id": "variant_image_options",
+          "label": "Show variant image for options"
+        },
+        {
+          "type": "page",
+          "id": "size_chart_page",
+          "label": "Size chart page"
+        }
+      ]
+    },
+    {
+      "type": "product_variations",
+      "name": "Product variations",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Link products of different colors using swatches."
+        },
+        {
+          "type": "text",
+          "id": "option_name",
+          "label": "Option name"
+        },
+        {
+          "type": "text",
+          "id": "option_value_metafield",
+          "label": "Option value metafield"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products"
+        },
+        {
+          "type": "select",
+          "id": "selector_style",
+          "label": "Selector style",
+          "options": [
+            {
+              "value": "block",
+              "label": "Block"
+            },
+            {
+              "value": "block_swatch",
+              "label": "Block with swatch"
+            },
+            {
+              "value": "swatch",
+              "label": "Swatch"
+            },
+            {
+              "value": "variant_image",
+              "label": "Variant image"
+            }
+          ],
+          "default": "swatch"
+        }
+      ]
+    },
+    {
+      "type": "line_item_property",
+      "name": "Line item property",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Line item properties are used to collect customization information for an item added to the cart."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Your label"
+        },
+        {
+          "type": "select",
+          "id": "type",
+          "label": "Type",
+          "options": [
+            {
+              "value": "text",
+              "label": "Text"
+            },
+            {
+              "value": "checkbox",
+              "label": "Checkbox"
+            }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "checkbox",
+          "id": "required",
+          "label": "Required",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "allow_long_text",
+          "label": "Allow long text",
+          "default": false
+        },
+        {
+          "type": "number",
+          "id": "max_length",
+          "label": "Maximum number of characters"
+        }
+      ]
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "limit": 1
+    },
+    {
+      "type": "volume_pricing",
+      "name": "Volume pricing table",
+      "limit": 1
+    },
+    {
+      "type": "inventory",
+      "name": "Inventory",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "low_inventory_threshold",
+          "label": "Low inventory threshold",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_payment_button",
+          "label": "Show dynamic checkout button",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gift_card_recipient",
+          "label": "Show recipient information form for gift cards",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "atc_button_background",
+          "label": "Add to cart background"
+        },
+        {
+          "type": "color",
+          "id": "atc_button_text_color",
+          "label": "Add to cart color"
+        },
+        {
+          "type": "color",
+          "id": "payment_button_background",
+          "label": "Buy now button background"
+        },
+        {
+          "type": "color",
+          "id": "payment_button_text_color",
+          "label": "Buy now button color"
+        }
+      ]
+    },
+    {
+      "type": "pickup_availability",
+      "name": "Pickup availability",
+      "limit": 1
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Share some content to your customers about your products.</p>"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_text",
+      "name": "Collapsible text",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "picto-coupon",
+              "label": "Coupon"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom icon"
+        },
+        {
+          "type": "range",
+          "id": "icon_width",
+          "min": 16,
+          "max": 48,
+          "step": 2,
+          "unit": "px",
+          "label": "Icon width",
+          "default": 20
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Title"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Share some content to your customers about your products.</p>"
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Page"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "options": [
+            {
+              "value": "start",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "end",
+              "label": "Right"
+            }
+          ],
+          "default": "start"
+        },
+        {
+          "type": "range",
+          "id": "max_width",
+          "min": 50,
+          "max": 500,
+          "step": 10,
+          "unit": "px",
+          "label": "Width",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Button"
+        },
+        {
+          "type": "select",
+          "id": "size",
+          "label": "Size",
+          "options": [
+            {
+              "value": "sm",
+              "label": "Small"
+            },
+            {
+              "value": "base",
+              "label": "Medium"
+            },
+            {
+              "value": "lg",
+              "label": "Large"
+            },
+            {
+              "value": "xl",
+              "label": "X-Large"
+            }
+          ],
+          "default": "xl"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "fill",
+              "label": "Fill"
+            }
+          ],
+          "default": "fill"
+        },
+        {
+          "type": "checkbox",
+          "id": "stretch",
+          "label": "Stretch",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text"
+        }
+      ]
+    },
+    {
+      "type": "liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "liquid",
+          "label": "Liquid"
+        }
+      ]
+    },
+    {
+      "type": "associated_products",
+      "name": "Complementary products",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Buy it with"
+        },
+        {
+          "type": "checkbox",
+          "id": "stack_products",
+          "label": "Stack products",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "products_count",
+          "min": 1,
+          "max": 10,
+          "label": "Products to show",
+          "default": 5
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text"
+        }
+      ]
+    },
+    {
+      "type": "offer",
+      "name": "Offer",
+      "settings": [
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "options": [
+            {
+              "value": "start",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ],
+          "default": "start"
+        },
+        {
+          "type": "select",
+          "id": "icon_position",
+          "label": "Icon position",
+          "options": [
+            {
+              "value": "aligned",
+              "label": "Aligned horizontally"
+            },
+            {
+              "value": "stacked",
+              "label": "Stacked"
+            }
+          ],
+          "default": "aligned"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "picto-coupon",
+              "label": "Coupon"
+            }
+          ],
+          "default": "picto-coupon"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom icon"
+        },
+        {
+          "type": "range",
+          "id": "icon_width",
+          "min": 20,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Icon width",
+          "default": 20
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Shipping"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Short content about your shipping rates or discounts.</p>"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#eaf2ed"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#00a341"
+        }
+      ]
+    },
+    {
+      "type": "share_buttons",
+      "name": "Share buttons",
+      "settings": [
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "options": [
+            {
+              "value": "start",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "end",
+              "label": "Right"
+            }
+          ],
+          "default": "start"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": true
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Product Label (Image)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_label",
+      "label": "Show image label",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "label_image",
+      "label": "Label image",
+      "info": "Upload a PNG with transparent background. Recommended size: 120x40px"
+    },
+    {
+      "type": "header",
+      "content": "Product Label (Video)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_label_video",
+      "label": "Show video label",
+      "info": "Replaces image label when enabled",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "label_video_webm",
+      "label": "Label WebM video URL",
+      "info": "Upload to Settings > Files and paste URL"
+    },
+    {
+      "type": "url",
+      "id": "label_video_hevc",
+      "label": "Label MP4 video URL (Safari fallback)",
+      "info": "Upload to Settings > Files and paste URL"
+    },
+    {
+      "type": "header",
+      "content": "Label Position"
+    },
+    {
+      "type": "select",
+      "id": "label_position",
+      "label": "Label position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ],
+      "default": "top-right"
+    },
+    {
+      "type": "range",
+      "id": "label_width",
+      "label": "Label width (desktop)",
+      "min": 40,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "label_width_mobile",
+      "label": "Label width (mobile)",
+      "min": 30,
+      "max": 150,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "label_offset_x",
+      "label": "Horizontal offset (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 20,
+      "info": "Distance from edge (left/right depending on position)"
+    },
+    {
+      "type": "range",
+      "id": "label_offset_y",
+      "label": "Vertical offset (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 20,
+      "info": "Distance from edge (top/bottom depending on position)"
+    },
+    {
+      "type": "range",
+      "id": "label_offset_x_mobile",
+      "label": "Horizontal offset (mobile)",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 15,
+      "info": "Distance from edge (left/right depending on position)"
+    },
+    {
+      "type": "range",
+      "id": "label_offset_y_mobile",
+      "label": "Vertical offset (mobile)",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 15,
+      "info": "Distance from edge (top/bottom depending on position)"
+    },
+    {
+      "type": "header",
+      "content": "Video Overlay on Product Photo"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_video_overlay",
+      "label": "Show video overlay",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "overlay_video_webm",
+      "label": "Overlay WebM video URL",
+      "info": "Upload to Settings > Files and paste URL"
+    },
+    {
+      "type": "url",
+      "id": "overlay_video_hevc",
+      "label": "Overlay MP4 video URL (Safari fallback)",
+      "info": "Upload to Settings > Files and paste URL"
+    },
+    {
+      "type": "select",
+      "id": "video_position",
+      "label": "Video position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "full",
+          "label": "Full cover"
+        }
+      ],
+      "default": "top-right"
+    },
+    {
+      "type": "range",
+      "id": "video_width",
+      "label": "Video width (desktop)",
+      "min": 50,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 200,
+      "info": "Only applies when not using 'Full cover' position"
+    },
+    {
+      "type": "range",
+      "id": "video_width_mobile",
+      "label": "Video width (mobile)",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 120,
+      "info": "Only applies when not using 'Full cover' position"
+    },
+    {
+      "type": "select",
+      "id": "video_fit",
+      "label": "Video fit (full cover only)",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover (fill space)"
+        },
+        {
+          "value": "contain",
+          "label": "Contain (show all)"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "range",
+      "id": "video_offset_x",
+      "label": "Video horizontal offset (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "video_offset_y",
+      "label": "Video vertical offset (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "video_offset_x_mobile",
+      "label": "Video horizontal offset (mobile)",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "video_offset_y_mobile",
+      "label": "Video vertical offset (mobile)",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "range",
+      "id": "desktop_media_width",
+      "label": "Desktop media size",
+      "min": 35,
+      "max": 65,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "select",
+      "id": "desktop_media_layout",
+      "label": "Desktop media layout",
+      "options": [
+        {
+          "value": "grid_one",
+          "label": "Grid (1x1)"
+        },
+        {
+          "value": "grid",
+          "label": "Grid (2x2)"
+        },
+        {
+          "value": "grid_highlight",
+          "label": "Grid (2x2) with highlighted media"
+        },
+        {
+          "value": "carousel_thumbnails_left",
+          "label": "Thumbnails left (carousel)"
+        },
+        {
+          "value": "carousel_thumbnails_bottom",
+          "label": "Thumbnails bottom (carousel)"
+        }
+      ],
+      "default": "carousel_thumbnails_left"
+    },
+    {
+      "type":"select",
+      "id": "mobile_media_size",
+      "label": "Mobile media size",
+      "options": [
+        {
+          "value": "expanded",
+          "label": "Expanded"
+        },
+        {
+          "value": "contained",
+          "label": "Contained"
+        }
+      ],
+      "default": "expanded"
+    },
+    {
+      "type": "select",
+      "id": "mobile_carousel_control",
+      "label": "Mobile carousel control",
+      "options": [
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "floating_dots",
+          "label": "Floating dots"
+        },
+        {
+          "value": "thumbnails",
+          "label": "Thumbnails"
+        },
+        {
+          "value": "free_scroll",
+          "label": "Free scroll"
+        }
+      ],
+      "default": "floating_dots"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_autoplay",
+      "label": "Enable video autoplay",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Enable video looping",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Image zoom"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_zoom",
+      "label": "Enable",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "max_image_zoom_level",
+      "min": 1,
+      "max": 4,
+      "step": 0.5,
+      "label": "Max zoom level",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Input colors"
+    },
+    {
+      "type": "color",
+      "id": "input_background",
+      "label": "Background",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "color",
+      "id": "input_text_color",
+      "label": "Text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product",
+      "category": "Products",
+      "blocks": [
+        {
+          "type": "vendor"
+        },
+        {
+          "type": "title"
+        },
+        {
+          "type": "badges"
+        },
+        {
+          "type": "price"
+        },
+        {
+          "type": "rating"
+        },
+        {
+          "type": "separator"
+        },
+        {
+          "type": "description"
+        },
+        {
+          "type": "variant_picker"
+        },
+        {
+          "type": "quantity_selector"
+        },
+        {
+          "type": "buy_buttons"
+        },
+        {
+          "type": "pickup_availability"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
