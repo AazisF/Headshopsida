@@ -1,0 +1,342 @@
+.lookbook-slider-section {
+  padding: var(--section-padding-top, 60px) 0 var(--section-padding-bottom, 60px);
+  overflow: hidden;
+}
+
+/* Header Styles */
+.lookbook-header {
+  margin-bottom: 2rem;
+  padding: 0 2.5rem;
+}
+
+.lookbook-header-content {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.lookbook-titles {
+  flex: 1;
+}
+
+.lookbook-title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0 0 0.5rem 0;
+  color: var(--color-foreground, #000);
+}
+
+.lookbook-subtitle {
+  font-size: 1.1rem;
+  color: var(--color-foreground-75, rgba(0, 0, 0, 0.75));
+  margin: 0;
+}
+
+.lookbook-header-button {
+  flex-shrink: 0;
+}
+
+.lookbook-view-all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 2rem;
+  background: var(--color-foreground, #000);
+  color: var(--color-background, #fff);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.lookbook-view-all-btn:hover {
+  background: var(--color-foreground-75, rgba(0, 0, 0, 0.85));
+  transform: translateY(-1px);
+}
+
+/* Slider Styles */
+.lookbook-slider-wrapper {
+  position: relative;
+}
+
+.lookbook-slider-container {
+  padding: 0 2.5rem;
+  position: relative;
+}
+
+.lookbook-slider-track {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  padding-bottom: 1rem;
+}
+
+.lookbook-slider-track::-webkit-scrollbar {
+  display: none;
+}
+
+.lookbook-slider-track.dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.lookbook-slide {
+  flex: 0 0 auto;
+  width: clamp(280px, 33.333vw, 400px);
+  position: relative;
+}
+
+/* Card Styles */
+.lookbook-card {
+  position: relative;
+  background: var(--color-background-2, #f8f8f8);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+.lookbook-card:hover {
+  transform: translateY(-4px);
+}
+
+.lookbook-link {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  aspect-ratio: 417/620;
+  padding: 0.5rem;
+  user-select: none;
+}
+
+.lookbook-image-wrapper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.lookbook-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  pointer-events: none;
+}
+
+.lookbook-link:hover .lookbook-image {
+  transform: scale(1.02);
+}
+
+.lookbook-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background-2, #f8f8f8);
+  color: var(--color-foreground-50, rgba(0, 0, 0, 0.5));
+}
+
+/* Overlay Styles */
+.lookbook-overlay {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 4px;
+  padding: 0.75rem;
+  color: white;
+  z-index: 2;
+}
+
+.lookbook-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lookbook-date {
+  font-size: 0.75rem;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
+.lookbook-slide-title {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Drag Hint */
+.lookbook-drag-hint {
+  position: absolute;
+  top: 50%;
+  right: 4rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0.7;
+}
+
+.drag-text {
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* Mobile Button */
+.lookbook-mobile-button {
+  display: none;
+  padding: 0 2.5rem;
+  margin-top: 2rem;
+}
+
+.lookbook-view-all-btn-mobile {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 1rem 2rem;
+  background: var(--color-foreground, #000);
+  color: var(--color-background, #fff);
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.lookbook-view-all-btn-mobile:hover {
+  background: var(--color-foreground-75, rgba(0, 0, 0, 0.85));
+}
+
+/* Prevent dragging during slider interaction */
+.lookbook-slider-track.dragging * {
+  pointer-events: none;
+  user-select: none;
+}
+
+.lookbook-slider-track.dragging .lookbook-link {
+  cursor: grabbing;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .lookbook-header-button {
+    display: none;
+  }
+  
+  .lookbook-mobile-button {
+    display: block;
+  }
+  
+  .lookbook-drag-hint {
+    right: 2rem;
+  }
+  
+  .lookbook-slide {
+    width: clamp(260px, 45vw, 350px);
+  }
+}
+
+@media (max-width: 768px) {
+  .lookbook-header,
+  .lookbook-slider-container,
+  .lookbook-mobile-button {
+    padding: 0 1rem;
+  }
+  
+  .lookbook-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .lookbook-slide {
+    width: clamp(240px, 85vw, 300px);
+  }
+  
+  .lookbook-slider-track {
+    gap: 0.5rem;
+  }
+  
+  .lookbook-drag-hint {
+    display: none;
+  }
+  
+  .lookbook-title {
+    font-size: clamp(1.75rem, 8vw, 2.5rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .lookbook-slide {
+    width: 85vw;
+    max-width: 280px;
+  }
+  
+  .lookbook-overlay {
+    padding: 0.5rem;
+  }
+  
+  .lookbook-slide-title {
+    font-size: 0.9rem;
+  }
+  
+  .lookbook-date {
+    font-size: 0.7rem;
+  }
+}
+
+/* Focus styles for accessibility */
+.lookbook-link:focus {
+  outline: 2px solid var(--color-foreground, #000);
+  outline-offset: 2px;
+}
+
+.lookbook-view-all-btn:focus,
+.lookbook-view-all-btn-mobile:focus {
+  outline: 2px solid var(--color-background, #fff);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .lookbook-card,
+  .lookbook-image,
+  .lookbook-view-all-btn,
+  .lookbook-view-all-btn-mobile {
+    transition: none;
+  }
+  
+  .lookbook-slider-track {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,32 @@
+.embla {
+  overflow: hidden;
+}
+.embla__container {
+  display: flex;
+  will-change: transform;
+}
+.embla__slide {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.main-slideshow_webgl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+  z-index: -1;
+}
+.tooltip {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  font-size: 0.875rem;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+}
